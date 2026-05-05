@@ -1,0 +1,75 @@
+@{
+  var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+  var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+  var navLinks = new[]
+  {
+    new { Title = "Home", Action = "Index" },
+    new { Title = "Matches", Action = "Matches" },
+    new { Title = "Players", Action = "Players" },
+    new { Title = "Blog", Action = "Blog" },
+    new { Title = "Contact", Action = "Contact" },
+  };
+}
+
+<div class="site-mobile-menu site-navbar-target">
+  <div class="site-mobile-menu-header">
+    <div class="site-mobile-menu-close">
+      <span class="icon-close2 js-menu-toggle"></span>
+    </div>
+  </div>
+  <div class="site-mobile-menu-body"></div>
+</div>
+
+<header class="site-navbar py-4" role="banner">
+  <div class="container">
+    <div class="d-flex align-items-center">
+      <div class="site-logo">
+        <a asp-controller="Home" asp-action="Index">
+          <img src="~/images/logo.png" alt="Logo">
+        </a>
+      </div>
+      <div class="ml-auto">
+        <nav class="site-navigation position-relative text-right" role="navigation">
+          <ul class="site-menu main-menu js-clone-nav mr-auto d-none d-lg-block">
+            @foreach (var link in navLinks)
+            {
+              var isActive = (currentController == "Home" && link.Action == currentAction) ? "active" : "";
+              <li class="@isActive">
+                <a class="nav-link" asp-controller="Home" asp-action="@link.Action">
+                  @link.Title
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+        <a href="#" class="d-inline-block d-lg-none site-menu-toggle js-menu-toggle text-black float-right text-white">
+          <span class="icon-menu h3 text-white"></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="hero overlay">
+  <div class="container">
+    <div class="row align-items-center">
+      @if(currentAction == "Index")
+      {
+        <div class="col-lg-5 ml-auto">
+          <h1 class="text-white">World Cup Event</h1>
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Soluta, molestias repudiandae pariatur.</p>
+          <div id="date-countdown"></div>
+          <p>
+          <a href="#" class="btn btn-primary py-3 px-4 mr-3">Book Ticket</a>
+          <a href="#" class="more light">Learn More</a>
+          </p>
+        </div>
+      } else {
+        <div class="col-lg-5 mx-auto text-center">
+          <h1 class="text-white">@currentAction</h1>
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Soluta, molestias repudiandae pariatur.</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

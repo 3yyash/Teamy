@@ -1,0 +1,11 @@
+@model int
+
+<div class="custom-pagination">
+  @for(int i = 1; i <= 5; i++) {
+    if(Model == i) {
+      <span>@i</span>
+    } else {
+      <a href="#">@i</a>
+    }
+  }
+</div>
