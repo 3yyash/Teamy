@@ -1,0 +1,62 @@
+@model CreateBookingViewModel
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<section class="teamy-section booking-studio">
+    <div class="container">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Booking studio</span>
+                <h2>Reserve your next match slot</h2>
+            </div>
+        </div>
+
+        <div class="booking-layout">
+            <form asp-action="Create" method="post" class="teamy-card form-card booking-form-card">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="FieldId">Playground</label>
+                    <select asp-for="FieldId" class="form-control" data-field-select>
+                        <option value="">Choose playground</option>
+                        @foreach (var field in Model.Fields)
+                        {
+                            <option value="@field.Id">@field.Name - @field.Location (@field.PricePerHour.ToString("N0") EGP)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="FieldId" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="DateTime">Booking time</label>
+                    <input asp-for="DateTime" type="datetime-local" class="form-control">
+                    <span asp-validation-for="DateTime" class="text-danger"></span>
+                </div>
+                <div class="time-slot-row" aria-label="Suggested time slots">
+                    <button type="button" data-slot-hour="18">6 PM</button>
+                    <button type="button" data-slot-hour="19">7 PM</button>
+                    <button type="button" data-slot-hour="20">8 PM</button>
+                    <button type="button" data-slot-hour="21">9 PM</button>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Create booking</button>
+            </form>
+
+            <div class="booking-choice-panel">
+                @foreach (var field in Model.Fields)
+                {
+                    <button type="button" class="booking-choice" data-field-choice="@field.Id">
+                        <span class="choice-image" style="background-image:url('@field.ImageUrl')"></span>
+                        <span>
+                            <strong>@field.Name</strong>
+                            <small>@field.Location • @field.MatchType • @field.PricePerHour.ToString("N0") EGP</small>
+                        </span>
+                        <em>★ @field.Rating.ToString("0.0")</em>
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

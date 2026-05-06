@@ -1,0 +1,82 @@
+@model List<Team>
+@{
+    ViewData["Title"] = "Teams";
+}
+
+<section class="teamy-section community-page">
+    <div class="container">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Squads</span>
+                <h2>Join a team that matches your level</h2>
+            </div>
+            <a asp-action="Create" class="btn btn-primary">Create team</a>
+        </div>
+
+        <div class="experience-toolbar">
+            <div class="search-shell">
+                <span class="icon-search"></span>
+                <input type="search" class="teamy-search" data-filter-target=".team-card-wrap" placeholder="Search teams, captains, players, or level">
+            </div>
+            <div class="filter-pills" data-filter-group=".team-card-wrap">
+                <button class="filter-pill active" type="button" data-filter-value="">All</button>
+                <button class="filter-pill" type="button" data-filter-value="Advanced">Advanced</button>
+                <button class="filter-pill" type="button" data-filter-value="Intermediate">Intermediate</button>
+                <button class="filter-pill" type="button" data-filter-value="Casual">Casual</button>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="teamy-card empty-state">No teams yet. Owners can create the first squad.</div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var team in Model)
+                {
+                    var total = Math.Max(1, team.Wins + team.Draws + team.Losses);
+                    var winRate = (int)Math.Round(team.Wins * 100m / total);
+                    var roster = string.Join(" ", team.Members.Select(m => m.User.Name));
+                    <div class="col-xl-4 col-md-6 mb-4 team-card-wrap" data-filter-value="@team.SkillLevel" data-filter-text="@($"{team.Name} {team.Owner.Name} {team.SkillLevel} {team.RecentActivity} {roster}")">
+                        <article class="team-profile-card reveal-card h-100">
+                            <div class="team-card-top">
+                                <div class="avatar-stack">
+                                    <span>@team.Name.Substring(0, 1)</span>
+                                    <span>@team.Owner.Name.Substring(0, 1)</span>
+                                </div>
+                                <span class="rating-chip">★ @team.Rating.ToString("0.0")</span>
+                            </div>
+                            <h3>@team.Name</h3>
+                            <p>Captain: @team.Owner.Name</p>
+                            <div class="team-meta-grid">
+                                <span><strong>@team.Members.Count</strong> players</span>
+                                <span><strong>@team.SkillLevel</strong> level</span>
+                                <span><strong>@winRate%</strong> win rate</span>
+                            </div>
+                            <div class="match-meter" aria-label="Team match history">
+                                <span style="width:@(team.Wins * 100 / total)%"></span>
+                            </div>
+                            <div class="team-record">
+                                <span>@team.Wins W</span>
+                                <span>@team.Draws D</span>
+                                <span>@team.Losses L</span>
+                            </div>
+                            <p class="activity-note">@team.RecentActivity</p>
+                            <div class="member-list">
+                                @foreach (var member in team.Members.Take(4))
+                                {
+                                    <span>@member.User.Name</span>
+                                }
+                            </div>
+                            <form asp-action="Join" asp-route-id="@team.Id" method="post">
+                                <button type="submit" class="btn btn-primary btn-block">Join team</button>
+                            </form>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+        <div class="teamy-card empty-state filter-empty d-none">No teams match your current filters.</div>
+    </div>
+</section>

@@ -1,11 +1,29 @@
-<partial name="_VideoCarousel" model='"Star Players / Videos"' />
+@model List<Coach>
+@{
+  ViewData["Title"] = "Players";
+}
 
-<div class="container site-section">
-  <div class="row">
-    <partial name="_SectionHeader" model='"Our Blog"'/>
+<section class="teamy-section">
+  <div class="container">
+    <div class="section-bar">
+      <div>
+        <span class="eyebrow">Community</span>
+        <h2>Coaches and player profiles</h2>
+      </div>
+    </div>
+    <div class="row">
+      @foreach (var coach in Model)
+      {
+        <div class="col-lg-4 mb-4">
+          <article class="teamy-card h-100">
+            <div class="avatar-ring">@coach.User.Name.Substring(0, 1)</div>
+            <h3>@coach.User.Name</h3>
+            <p>@coach.User.Role</p>
+            <p>@coach.Experience years experience</p>
+            <div class="price">@coach.Price.ToString("N0") EGP <span>/ session</span></div>
+          </article>
+        </div>
+      }
+    </div>
   </div>
-  <div class="row">
-    <partial name="_HorizontalNewsCard" />
-    <partial name="_HorizontalNewsCard" />
-  </div>
-</div>
+</section>

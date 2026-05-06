@@ -1,0 +1,63 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<section class="auth-experience auth-register">
+    <div class="auth-visual">
+        <div class="registration-orbit" aria-hidden="true">
+            <span>5v5</span>
+            <span>7v7</span>
+            <span>11v11</span>
+        </div>
+        <div class="auth-copy">
+            <span class="hero-label">Join the football network</span>
+            <h2>Create your Teamy identity.</h2>
+            <p>Players, coaches, owners, and admins share one polished demo experience.</p>
+        </div>
+    </div>
+
+    <div class="auth-panel-wrap">
+        <form asp-action="Register" method="post" class="teamy-card form-card auth-panel">
+            <span class="eyebrow">New account</span>
+            <h2>Register</h2>
+            <p class="form-intro">Use realistic Egyptian contact details and pick the role you want to demo.</p>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group floating-field">
+                <input asp-for="Name" class="form-control" placeholder=" ">
+                <label asp-for="Name"></label>
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="form-group floating-field">
+                <input asp-for="Email" class="form-control" placeholder=" ">
+                <label asp-for="Email"></label>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="form-group floating-field">
+                <input asp-for="Phone" class="form-control" placeholder=" ">
+                <label asp-for="Phone"></label>
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="form-group floating-field">
+                <input asp-for="Password" class="form-control" placeholder=" ">
+                <label asp-for="Password"></label>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Role"></label>
+                <select asp-for="Role" class="form-control">
+                    @foreach (var role in UserRoles.All)
+                    {
+                        <option value="@role">@role</option>
+                    }
+                </select>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Create account</button>
+            <a asp-action="Login" class="auth-link">Already registered?</a>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

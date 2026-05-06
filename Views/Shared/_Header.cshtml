@@ -1,13 +1,17 @@
 @{
   var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
   var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+  var userName = Context.Session.GetString("UserName");
+  var role = Context.Session.GetString("UserRole");
   var navLinks = new[]
   {
-    new { Title = "Home", Action = "Index" },
-    new { Title = "Matches", Action = "Matches" },
-    new { Title = "Players", Action = "Players" },
-    new { Title = "Blog", Action = "Blog" },
-    new { Title = "Contact", Action = "Contact" },
+    new { Title = "Home", Controller = "Home", Action = "Index" },
+    new { Title = "Playgrounds", Controller = "Field", Action = "Index" },
+    new { Title = "Teams", Controller = "Team", Action = "Index" },
+    new { Title = "Bookings", Controller = "Booking", Action = "Index" },
+    new { Title = "Coaches", Controller = "Coach", Action = "Index" },
+    new { Title = "Blog", Controller = "Home", Action = "Blog" },
+    new { Title = "Contact", Controller = "Home", Action = "Contact" },
   };
 }
 
@@ -25,7 +29,7 @@
     <div class="d-flex align-items-center">
       <div class="site-logo">
         <a asp-controller="Home" asp-action="Index">
-          <img src="~/images/logo.png" alt="Logo">
+          <img src="~/images/logo.png" alt="Teamy">
         </a>
       </div>
       <div class="ml-auto">
@@ -33,11 +37,24 @@
           <ul class="site-menu main-menu js-clone-nav mr-auto d-none d-lg-block">
             @foreach (var link in navLinks)
             {
-              var isActive = (currentController == "Home" && link.Action == currentAction) ? "active" : "";
+              var isActive = currentController == link.Controller && currentAction == link.Action ? "active" : "";
               <li class="@isActive">
-                <a class="nav-link" asp-controller="Home" asp-action="@link.Action">
-                  @link.Title
-                </a>
+                <a class="nav-link" asp-controller="@link.Controller" asp-action="@link.Action">@link.Title</a>
+              </li>
+            }
+            @if (userName is null)
+            {
+              <li><a class="nav-link" asp-controller="Auth" asp-action="Login">Login</a></li>
+              <li><a class="nav-link" asp-controller="Auth" asp-action="Register">Register</a></li>
+            }
+            else
+            {
+              <li><span class="nav-link text-white">@userName (@role)</span></li>
+              <li>
+                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                  @Html.AntiForgeryToken()
+                  <button class="btn btn-link nav-link d-inline p-0" type="submit">Logout</button>
+                </form>
               </li>
             }
           </ul>
@@ -50,24 +67,26 @@
   </div>
 </header>
 
-<div class="hero overlay">
+<div class="hero overlay teamy-hero">
   <div class="container">
     <div class="row align-items-center">
-      @if(currentAction == "Index")
+      @if (currentController == "Home" && currentAction == "Index")
       {
         <div class="col-lg-5 ml-auto">
-          <h1 class="text-white">World Cup Event</h1>
-          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Soluta, molestias repudiandae pariatur.</p>
-          <div id="date-countdown"></div>
+          <span class="hero-label">Egypt football booking platform</span>
+          <h1 class="text-white">Book pitches, build squads, play more.</h1>
+          <p>Teamy brings Egyptian playgrounds, teams, coaches, and bookings into one clean experience.</p>
           <p>
-          <a href="#" class="btn btn-primary py-3 px-4 mr-3">Book Ticket</a>
-          <a href="#" class="more light">Learn More</a>
+            <a asp-controller="Booking" asp-action="Create" class="btn btn-primary py-3 px-4 mr-3">Book Field</a>
+            <a asp-controller="Team" asp-action="Index" class="more light">View Teams</a>
           </p>
         </div>
-      } else {
+      }
+      else
+      {
         <div class="col-lg-5 mx-auto text-center">
-          <h1 class="text-white">@currentAction</h1>
-          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Soluta, molestias repudiandae pariatur.</p>
+          <h1 class="text-white">@(ViewData["Title"] ?? currentController)</h1>
+          <p>Teamy connects players, coaches, fields, teams, and bookings.</p>
         </div>
       }
     </div>

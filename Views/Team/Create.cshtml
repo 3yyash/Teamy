@@ -1,0 +1,24 @@
+@model CreateTeamViewModel
+@{
+    ViewData["Title"] = "Create Team";
+}
+
+<div class="teamy-section">
+    <div class="container">
+        <form asp-action="Create" method="post" class="teamy-card form-card auth-panel">
+            <span class="eyebrow">Build a squad</span>
+            <h2>Create a team</h2>
+            <p class="form-intro">Owners and admins can create community teams and invite players to join upcoming matches.</p>
+            <div class="form-group">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control">
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <button class="btn btn-primary" type="submit">Create</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,69 @@
+@model List<Booking>
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<section class="teamy-section">
+    <div class="container">
+        @if (TempData["PaymentError"] is not null)
+        {
+            <div class="alert alert-danger">@TempData["PaymentError"]</div>
+        }
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Dashboard</span>
+                <h2>My bookings</h2>
+            </div>
+            <a asp-action="Create" class="btn btn-primary">New booking</a>
+        </div>
+
+        <div class="teamy-card table-card">
+            <div class="table-filter-strip">
+                <div class="search-shell">
+                    <span class="icon-search"></span>
+                    <input type="search" class="teamy-search" data-filter-target=".booking-row" placeholder="Filter bookings by playground, status, or location">
+                </div>
+            </div>
+            @if (!Model.Any())
+            {
+                <div class="empty-state">You do not have bookings yet. Reserve your first football slot.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Playground</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var booking in Model)
+                            {
+                                <tr class="booking-row" data-filter-text="@($"{booking.Field.Name} {booking.Field.Location} {booking.Status} {booking.Payment?.Status}")">
+                                    <td>
+                                        <strong>@booking.Field.Name</strong>
+                                        <span>@booking.Field.Location</span>
+                                    </td>
+                                    <td>@booking.DateTime.ToString("ddd, MMM d - h:mm tt")</td>
+                                    <td><span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span></td>
+                                    <td><span class="status-badge status-@((booking.Payment?.Status ?? "Pending").ToLowerInvariant())">@(booking.Payment?.Status ?? "Not paid")</span></td>
+                                    <td class="text-right">
+                                        @if (booking.Status == BookingStatuses.PendingPayment)
+                                        {
+                                            <a asp-controller="Payment" asp-action="Checkout" asp-route-bookingId="@booking.Id" class="btn btn-sm btn-primary">Pay</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,73 @@
+@model Field
+@{
+    ViewData["Title"] = Model.Name;
+    var facilities = Model.Facilities.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    var upcoming = Model.Bookings.Where(b => b.DateTime >= DateTime.Today).OrderBy(b => b.DateTime).Take(4).ToList();
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="playground-detail-hero" style="background-image: url('@Model.ImageUrl')">
+            <div class="playground-detail-glass">
+                <span class="tier-badge">@Model.PricingTier</span>
+                <h2>@Model.Name</h2>
+                <p>@Model.Location</p>
+                <div class="rating-row">
+                    <span class="rating-chip">★ @Model.Rating.ToString("0.0")</span>
+                    <span>@Model.ReviewsCount verified reviews</span>
+                </div>
+                <a asp-controller="Booking" asp-action="Create" asp-route-fieldId="@Model.Id" class="btn btn-primary">Book this playground</a>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-7 mb-4">
+                <div class="teamy-card">
+                    <div class="section-mini">
+                        <span class="eyebrow">Facilities</span>
+                        <h3>Match-ready details</h3>
+                    </div>
+                    <div class="spec-grid detail-specs">
+                        <span>@Model.MatchType</span>
+                        <span>@Model.TurfType</span>
+                        <span>@Model.PricePerHour.ToString("N0") EGP / hour</span>
+                        <span>Owner: @(Model.Owner?.Name ?? "Teamy partner")</span>
+                    </div>
+                    <div class="facility-cloud mt-3">
+                        @foreach (var facility in facilities)
+                        {
+                            <span>@facility</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 mb-4">
+                <div class="teamy-card">
+                    <div class="section-mini">
+                        <span class="eyebrow">Availability</span>
+                        <h3>Upcoming booking status</h3>
+                    </div>
+                    @if (!upcoming.Any())
+                    {
+                        <div class="empty-state p-0 text-left">No upcoming reservations. Prime slots are open.</div>
+                    }
+                    else
+                    {
+                        <div class="stack-list">
+                            @foreach (var booking in upcoming)
+                            {
+                                <div class="stack-item compact">
+                                    <div>
+                                        <strong>@booking.DateTime.ToString("ddd, MMM d")</strong>
+                                        <span>@booking.DateTime.ToString("h:mm tt")</span>
+                                    </div>
+                                    <span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

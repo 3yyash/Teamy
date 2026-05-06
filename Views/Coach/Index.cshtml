@@ -1,0 +1,29 @@
+@model List<Coach>
+@{
+    ViewData["Title"] = "Coaches";
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Training</span>
+                <h2>Book a coach for your squad</h2>
+            </div>
+        </div>
+        <div class="row">
+            @foreach (var coach in Model)
+            {
+                <div class="col-lg-4 mb-4">
+                    <article class="teamy-card h-100">
+                        <div class="avatar-ring">@coach.User.Name.Substring(0, 1)</div>
+                        <h3>@coach.User.Name</h3>
+                        <p>@coach.User.Phone</p>
+                        <p>@coach.Experience years experience</p>
+                        <div class="price">@coach.Price.ToString("N0") EGP <span>/ session</span></div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>

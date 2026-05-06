@@ -1,41 +1,152 @@
-﻿@{
+@model HomeIndexViewModel
+@{
     ViewData["Title"] = "Teamy App";
 }
 
-<partial name="_MatchResultCard" />
-
-<div class="latest-news">
+<section class="teamy-section teamy-section-tight">
     <div class="container">
-        <div class="row">
-            <partial name="_SectionHeader" model='"Latest News"'/>
-        </div>
-        <div class="row no-gutters">
-            <partial name="_VerticalNewsCard" />
-            <partial name="_VerticalNewsCard" />
-            <partial name="_VerticalNewsCard" />
-        </div>
-    </div>
-</div>
-
-<div class="site-section bg-dark">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6">
-                <partial name="_AwaitedMatchCard" />
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span>Playgrounds</span>
+                <strong>@Model.FieldCount</strong>
+                <small>Across Cairo, Delta, and Alexandria</small>
             </div>
-            <partial name="_ResultsTable" />
+            <div class="stat-card">
+                <span>Teams</span>
+                <strong>@Model.TeamCount</strong>
+                <small>Open squads and private groups</small>
+            </div>
+            <div class="stat-card">
+                <span>Bookings</span>
+                <strong>@Model.BookingCount</strong>
+                <small>Real upcoming demo activity</small>
+            </div>
+            <div class="stat-card">
+                <span>Coaches</span>
+                <strong>@Model.CoachCount</strong>
+                <small>Football coaches ready to train</small>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<partial name="_VideoCarousel" model='"Videos"' />
+<section class="teamy-section">
+    <div class="container">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Playgrounds</span>
+                <h2>Book a premium football field</h2>
+            </div>
+            <a asp-controller="Field" asp-action="Index" class="btn btn-outline-primary">View all</a>
+        </div>
+        <div class="row">
+            @foreach (var field in Model.FeaturedFields)
+            {
+                <div class="col-lg-4 mb-4">
+                    <article class="teamy-card field-card h-100">
+                        <div class="card-kicker">@field.Location</div>
+                        <h3>@field.Name</h3>
+                        <p>Managed by @(field.Owner?.Name ?? "Teamy partner")</p>
+                        <div class="price">@field.PricePerHour.ToString("N0") EGP <span>/ hour</span></div>
+                        <div class="card-actions">
+                            <a asp-controller="Field" asp-action="Details" asp-route-id="@field.Id" class="btn btn-light">Details</a>
+                            <a asp-controller="Booking" asp-action="Create" asp-route-fieldId="@field.Id" class="btn btn-primary">Book now</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>
 
-<div class="container site-section">
-    <div class="row">
-        <partial name="_SectionHeader" model='"Our Blog"' />
+<section class="teamy-section surface-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-7 mb-4">
+                <div class="section-bar">
+                    <div>
+                        <span class="eyebrow">Upcoming</span>
+                        <h2>Live booking board</h2>
+                    </div>
+                </div>
+                <div class="teamy-card table-card">
+                    @if (!Model.UpcomingBookings.Any())
+                    {
+                        <div class="empty-state">No upcoming bookings yet. Create the first match slot.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table teamy-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Playground</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var booking in Model.UpcomingBookings)
+                                    {
+                                        <tr>
+                                            <td>@booking.User.Name</td>
+                                            <td>@booking.Field.Name</td>
+                                            <td>@booking.DateTime.ToString("ddd, MMM d - h:mm tt")</td>
+                                            <td><span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5 mb-4">
+                <div class="section-bar">
+                    <div>
+                        <span class="eyebrow">Teams</span>
+                        <h2>Active squads</h2>
+                    </div>
+                </div>
+                <div class="stack-list">
+                    @foreach (var team in Model.Teams)
+                    {
+                        <div class="stack-item">
+                            <div>
+                                <strong>@team.Name</strong>
+                                <span>Owner: @team.Owner.Name</span>
+                            </div>
+                            <span class="pill">@team.Members.Count members</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="row">
-        <partial name="_HorizontalNewsCard" />
-        <partial name="_HorizontalNewsCard" />
+</section>
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Training</span>
+                <h2>Featured Egyptian coaches</h2>
+            </div>
+            <a asp-controller="Coach" asp-action="Index" class="btn btn-outline-primary">View coaches</a>
+        </div>
+        <div class="row">
+            @foreach (var coach in Model.Coaches)
+            {
+                <div class="col-lg-4 mb-4">
+                    <article class="teamy-card h-100">
+                        <div class="avatar-ring">@coach.User.Name.Substring(0, 1)</div>
+                        <h3>@coach.User.Name</h3>
+                        <p>@coach.Experience years of coaching experience</p>
+                        <div class="price">@coach.Price.ToString("N0") EGP <span>/ session</span></div>
+                    </article>
+                </div>
+            }
+        </div>
     </div>
-</div>
+</section>

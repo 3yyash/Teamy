@@ -1,0 +1,39 @@
+bin/
+obj/
+.vs/
+*.db
+*.db-shm
+*.db-wal
+app*.log
+App_Data/Keys/*.xml
+!App_Data/Keys/.gitkeep
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Copilot & AI related
+.copilot-instructions.md
+*.copilot-instructions.md
+.agent.md
+*.agent.md
+.prompt.md
+*.prompt.md
+SKILL.md
+.chat/
+.copilot-chat/
+copilot-chat/
+
+# User specific
+.DS_Store
+.idea/
+*.swp
+*.swo
+*.user
+*.sln.DotSettings
+
+# Local development settings
+appsettings.Development.json
+Properties/launchSettings.json
+appsettings.*.json
+!appsettings.json

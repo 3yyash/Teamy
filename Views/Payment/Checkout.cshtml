@@ -1,0 +1,17 @@
+@model Booking
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container teamy-section">
+    <div class="teamy-card detail-card">
+        <h2>Payment</h2>
+        <p>Field: @Model.Field.Name</p>
+        <p>Time: @Model.DateTime.ToString("g")</p>
+        <div class="price">@Model.Field.PricePerHour.ToString("N0") EGP</div>
+        <form asp-action="Pay" method="post">
+            <input type="hidden" name="bookingId" value="@Model.Id">
+            <button class="btn btn-primary" type="submit">Pay Now</button>
+        </form>
+    </div>
+</div>

@@ -1,32 +1,28 @@
-<partial name="_MatchResultCard" />
+@model List<Field>
+@{
+  ViewData["Title"] = "Matches";
+}
 
-<div class="site-section bg-dark">
+<section class="teamy-section surface-section">
   <div class="container">
-    <div class="row mb-5">
-      <div class="col-lg-12">
-        <partial name="_AwaitedMatchCard" />
+    <div class="section-bar">
+      <div>
+        <span class="eyebrow">Quick match setup</span>
+        <h2>Select a playground and reserve a slot</h2>
       </div>
     </div>
-
     <div class="row">
-      <partial name="_SectionHeader" model='"Upcoming Match"'/>
-
-      <partial name="_BasicMatchCard" />
-      <partial name="_BasicMatchCard" />
-      <partial name="_BasicMatchCard" />
-      <partial name="_BasicMatchCard" />
+      @foreach (var field in Model)
+      {
+        <div class="col-lg-4 mb-4">
+          <article class="teamy-card field-card h-100">
+            <div class="card-kicker">@field.Location</div>
+            <h3>@field.Name</h3>
+            <p>@field.PricePerHour.ToString("N0") EGP / hour</p>
+            <a asp-controller="Booking" asp-action="Create" asp-route-fieldId="@field.Id" class="btn btn-primary btn-block">Book match</a>
+          </article>
+        </div>
+      }
     </div>
   </div>
-</div>
-
-<partial name="_VideoCarousel" model='"Videos"'/>
-
-<div class="container site-section">
-  <div class="row">
-    <partial name="_SectionHeader" model='"Our Blog"' />
-  </div>
-  <div class="row">
-    <partial name="_HorizontalNewsCard" />
-    <partial name="_HorizontalNewsCard" />
-  </div>
-</div>
+</section>

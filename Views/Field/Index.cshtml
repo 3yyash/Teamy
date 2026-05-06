@@ -1,0 +1,72 @@
+@model List<Field>
+@{
+    ViewData["Title"] = "Playgrounds";
+}
+
+<section class="teamy-section playground-page">
+    <div class="container">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Egyptian playgrounds</span>
+                <h2>Choose where your next match happens</h2>
+            </div>
+            <a asp-controller="Booking" asp-action="Create" class="btn btn-primary">New booking</a>
+        </div>
+
+        <div class="experience-toolbar">
+            <div class="search-shell">
+                <span class="icon-search"></span>
+                <input type="search" class="teamy-search" data-filter-target=".playground-card-wrap" placeholder="Search by playground, city, turf, or facilities">
+            </div>
+            <div class="filter-pills" data-filter-group=".playground-card-wrap">
+                <button class="filter-pill active" type="button" data-filter-value="">All</button>
+                <button class="filter-pill" type="button" data-filter-value="Elite">Elite</button>
+                <button class="filter-pill" type="button" data-filter-value="Premium">Premium</button>
+                <button class="filter-pill" type="button" data-filter-value="Value">Value</button>
+            </div>
+        </div>
+
+        <div class="row">
+            @foreach (var field in Model)
+            {
+                var isAvailable = !field.Bookings.Any(b => b.DateTime > DateTime.Now && b.Status != BookingStatuses.Cancelled);
+                var availabilityText = isAvailable ? "Available tonight" : "Limited slots";
+                var facilities = field.Facilities.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                <div class="col-xl-4 col-md-6 mb-4 playground-card-wrap" data-filter-text="@($"{field.Name} {field.Location} {field.TurfType} {field.MatchType} {field.PricingTier} {field.Facilities}")" data-filter-value="@field.PricingTier">
+                    <article class="playground-card reveal-card h-100">
+                        <div class="playground-media" style="background-image: url('@field.ImageUrl')">
+                            <span class="tier-badge">@field.PricingTier</span>
+                            <span class="availability-dot @(isAvailable ? "is-open" : "is-busy")">@availabilityText</span>
+                        </div>
+                        <div class="playground-body">
+                            <div class="rating-row">
+                                <span class="rating-chip">★ @field.Rating.ToString("0.0")</span>
+                                <span>@field.ReviewsCount reviews</span>
+                            </div>
+                            <h3>@field.Name</h3>
+                            <p class="location-line">@field.Location</p>
+                            <div class="spec-grid">
+                                <span>@field.MatchType</span>
+                                <span>@field.TurfType</span>
+                            </div>
+                            <div class="facility-cloud">
+                                @foreach (var facility in facilities.Take(4))
+                                {
+                                    <span>@facility</span>
+                                }
+                            </div>
+                            <div class="playground-footer">
+                                <div class="price">@field.PricePerHour.ToString("N0") EGP <span>/ hour</span></div>
+                                <div class="card-actions">
+                                    <a asp-action="Details" asp-route-id="@field.Id" class="btn btn-light">Details</a>
+                                    <a asp-controller="Booking" asp-action="Create" asp-route-fieldId="@field.Id" class="btn btn-primary">Book</a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        <div class="teamy-card empty-state filter-empty d-none">No playgrounds match your search yet.</div>
+    </div>
+</section>

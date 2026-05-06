@@ -1,5 +1,7 @@
 is_global = true
 build_property.TargetFramework = net8.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v8.0
 build_property.TargetPlatformMinVersion = 
 build_property.UsingMicrosoftNETSdkWeb = true
 build_property.ProjectTypeGuids = 
@@ -9,107 +11,149 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = MVC
 build_property.RootNamespace = MVC
-build_property.ProjectDir = D:\MyProjects\Programming\learning\C#\MVC\Teamy\
+build_property.ProjectDir = C:\Yahya\My projects\Teamy\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = D:\MyProjects\Programming\learning\C#\MVC\Teamy
+build_property.MSBuildProjectDirectory = C:\Yahya\My projects\Teamy
 build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Home/Blog.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Auth/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Auth/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Booking/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Booking/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Coach/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29hY2hcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Field/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmllbGRcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Field/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmllbGRcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Home/Blog.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxCbG9nLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Home/Contact.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Home/Contact.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxDb250YWN0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Home/Index.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Home/Matches.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Home/Matches.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxNYXRjaGVzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Home/Players.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Home/Players.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQbGF5ZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/Error.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Payment/Checkout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF5bWVudFxDaGVja291dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_AwaitedMatchCard.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_AwaitedMatchCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Bd2FpdGVkTWF0Y2hDYXJkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_BasicMatchCard.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_BasicMatchCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9CYXNpY01hdGNoQ2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_ContactList.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_ContactList.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Db250YWN0TGlzdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_DetailedVerticalNewsCard.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_DetailedVerticalNewsCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9EZXRhaWxlZFZlcnRpY2FsTmV3c0NhcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_Footer.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_Footer.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Gb290ZXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_Header.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_Header.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9IZWFkZXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_HorizontalNewsCard.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_HorizontalNewsCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Ib3Jpem9udGFsTmV3c0NhcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_MailForm.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_MailForm.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9NYWlsRm9ybS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_MatchResultCard.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_MatchResultCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9NYXRjaFJlc3VsdENhcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_PagerBubbles.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_PagerBubbles.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYWdlckJ1YmJsZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_ResultsTable.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_ResultsTable.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9SZXN1bHRzVGFibGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_SectionHeader.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_SectionHeader.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TZWN0aW9uSGVhZGVyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_VerticalNewsCard.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_VerticalNewsCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WZXJ0aWNhbE5ld3NDYXJkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_VideoCarousel.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_VideoCarousel.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WaWRlb0Nhcm91c2VsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/_ViewImports.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Team/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGVhbVxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/Team/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGVhbVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Yahya/My projects/Teamy/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/_ViewStart.cshtml]
+[C:/Yahya/My projects/Teamy/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/MyProjects/Programming/learning/C\#/MVC/Teamy/Views/Shared/_Layout.cshtml]
+[C:/Yahya/My projects/Teamy/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-q0a04yuu0e
