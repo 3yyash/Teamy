@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MVC.Services;
+using MVC.ViewModels;
 
 namespace MVC.Controllers;
 
@@ -29,26 +30,39 @@ public class PaymentController : Controller
             return Forbid();
         }
 
-        return booking is null ? NotFound() : View(booking);
+        return booking is null ? NotFound() : View(new PaymentCardViewModel { BookingId = booking.Id, Booking = booking });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Pay(int bookingId)
+    public async Task<IActionResult> Pay(PaymentCardViewModel model)
     {
         if (!_currentUser.IsAuthenticated || _currentUser.UserId is null)
         {
             return RedirectToAction("Login", "Auth");
         }
 
-        var result = await _paymentService.PayAsync(bookingId, _currentUser.UserId.Value);
+        var booking = await _bookingService.GetBookingAsync(model.BookingId);
+        if (booking is null || booking.UserId != _currentUser.UserId)
+        {
+            return NotFound();
+        }
+
+        model.Booking = booking;
+        if (!ModelState.IsValid)
+        {
+            return View("Checkout", model);
+        }
+
+        var result = await _paymentService.PayAsync(model.BookingId, _currentUser.UserId.Value, model.CardNumber, model.CardholderName);
         if (!result.Succeeded)
         {
             TempData["PaymentError"] = result.Error;
+            return View("Checkout", model);
         }
         else
         {
-            TempData["Toast"] = "Payment completed. Your booking is confirmed.";
+            TempData["Toast"] = $"Payment completed. Transaction {result.Payment?.TransactionReference} confirmed.";
         }
 
         return RedirectToAction("Index", "Booking");

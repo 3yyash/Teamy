@@ -35,12 +35,15 @@
             <div class="form-group floating-field">
                 <input asp-for="Password" class="form-control" placeholder=" ">
                 <label asp-for="Password"></label>
+                <button class="password-toggle" type="button" data-password-toggle aria-label="Show password">Show</button>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
+            <label class="teamy-check auth-remember"><input asp-for="RememberMe"> Remember my email</label>
             <button class="btn btn-primary btn-block auth-submit" type="submit">
                 <span>Login</span>
                 <span class="button-loader"></span>
             </button>
+            <a asp-action="GoogleLogin" class="btn btn-light btn-block google-auth">Continue with Google</a>
             <a asp-action="Register" class="auth-link">Create a new account</a>
         </form>
     </div>

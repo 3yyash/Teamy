@@ -31,6 +31,16 @@
                     <input asp-for="DateTime" type="datetime-local" class="form-control">
                     <span asp-validation-for="DateTime" class="text-danger"></span>
                 </div>
+                <div class="form-group">
+                    <label asp-for="TeamId">Team (optional)</label>
+                    <select asp-for="TeamId" class="form-control">
+                        <option value="">Personal booking</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id">@team.Name</option>
+                        }
+                    </select>
+                </div>
                 <div class="time-slot-row" aria-label="Suggested time slots">
                     <button type="button" data-slot-hour="18">6 PM</button>
                     <button type="button" data-slot-hour="19">7 PM</button>

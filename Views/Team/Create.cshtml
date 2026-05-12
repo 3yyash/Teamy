@@ -3,21 +3,66 @@
     ViewData["Title"] = "Create Team";
 }
 
-<div class="teamy-section">
+<section class="teamy-section">
     <div class="container">
-        <form asp-action="Create" method="post" class="teamy-card form-card auth-panel">
-            <span class="eyebrow">Build a squad</span>
-            <h2>Create a team</h2>
-            <p class="form-intro">Owners and admins can create community teams and invite players to join upcoming matches.</p>
-            <div class="form-group">
-                <label asp-for="Name"></label>
-                <input asp-for="Name" class="form-control">
-                <span asp-validation-for="Name" class="text-danger"></span>
+        <div class="booking-layout team-create-experience">
+            <form asp-action="Create" method="post" enctype="multipart/form-data" class="teamy-card form-card auth-panel team-create-form">
+                <span class="eyebrow">Build a squad</span>
+                <h2>Create a team</h2>
+                <p class="form-intro">Set up a complete team profile, link it to your account as captain, and start inviting players.</p>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group"><label asp-for="Name"></label><input asp-for="Name" class="form-control"><span asp-validation-for="Name" class="text-danger"></span></div>
+                <div class="upload-dropzone" data-upload-zone>
+                    <input asp-for="LogoFile" accept="image/*">
+                    <span>Upload team logo</span>
+                    <small>PNG or JPG, square images look best.</small>
+                </div>
+                <div class="form-group"><label asp-for="Description"></label><textarea asp-for="Description" class="form-control" rows="4"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+                <div class="form-row">
+                    <div class="form-group col-md-6"><label asp-for="MaxPlayers"></label><input asp-for="MaxPlayers" class="form-control"><span asp-validation-for="MaxPlayers" class="text-danger"></span></div>
+                    <div class="form-group col-md-6"><label asp-for="City"></label><input asp-for="City" class="form-control"><span asp-validation-for="City" class="text-danger"></span></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label asp-for="SkillLevel"></label>
+                        <select asp-for="SkillLevel" class="form-control">
+                            <option>Casual</option>
+                            <option>Intermediate</option>
+                            <option>Advanced</option>
+                            <option>Competitive</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6"><label asp-for="SportType"></label><input asp-for="SportType" class="form-control"></div>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Create team</button>
+            </form>
+
+            <div class="teamy-card dashboard-card">
+                <span class="eyebrow">Team preview</span>
+                <h3>What players will see</h3>
+                <div class="team-preview-card">
+                    <div class="avatar-stack">
+                        <span>T</span>
+                        <span>C</span>
+                    </div>
+                    <h3>New football squad</h3>
+                    <p>Captain: your account</p>
+                    <div class="team-meta-grid">
+                        <span><strong>12</strong> players</span>
+                        <span><strong>Level</strong> selected</span>
+                        <span><strong>0%</strong> win rate</span>
+                    </div>
+                    <p class="activity-note">New team created and ready to invite players.</p>
+                    <div class="role-cloud">
+                        <span>Invite members</span>
+                        <span>Track matches</span>
+                        <span>Join bookings</span>
+                    </div>
+                </div>
             </div>
-            <button class="btn btn-primary" type="submit">Create</button>
-        </form>
+        </div>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

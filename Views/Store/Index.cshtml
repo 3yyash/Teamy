@@ -1,0 +1,47 @@
+@model StoreIndexViewModel
+@{
+    ViewData["Title"] = "Sports Store";
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="section-bar">
+            <div><span class="eyebrow">Teamy store</span><h2>Football gear and training essentials</h2></div>
+            <a asp-action="Cart" class="btn btn-primary">View cart</a>
+        </div>
+        <form method="get" class="experience-toolbar">
+            <div class="search-shell"><span class="icon-search"></span><input name="search" value="@Model.Search" class="teamy-search" placeholder="Search footballs, shoes, gloves, jerseys"></div>
+            <select name="categoryId" class="form-control" style="max-width:220px">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">@category.Name</option>
+                }
+            </select>
+            <button class="btn btn-light" type="submit">Filter</button>
+        </form>
+        <div class="row">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <article class="playground-card h-100">
+                        <div class="playground-media" style="background-image:url('@product.ImageUrl')"><span class="tier-badge">@product.ProductCategory.Name</span></div>
+                        <div class="playground-body">
+                            <div class="rating-row"><span class="rating-chip">★ @product.Rating.ToString("0.0")</span><span>@product.StockQuantity in stock</span></div>
+                            <h3>@product.Name</h3>
+                            <p>@product.Description</p>
+                            <div class="price">@product.Price.ToString("N0") EGP</div>
+                            <div class="card-actions">
+                                <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-light">Details</a>
+                                <form asp-action="AddToCart" method="post">
+                                    <input type="hidden" name="productId" value="@product.Id">
+                                    <button class="btn btn-primary" type="submit">Add</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>

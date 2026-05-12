@@ -18,8 +18,21 @@ public class User
     [MaxLength(20)]
     public string Phone { get; set; } = string.Empty;
 
+    [MaxLength(500)]
+    public string ProfileImageUrl { get; set; } = string.Empty;
+
+    [MaxLength(80)]
+    public string Position { get; set; } = "Player";
+
+    public decimal Rating { get; set; } = 4.5m;
+
+    [MaxLength(120)]
+    public string? GoogleSubject { get; set; }
+
     [Required, MaxLength(30)]
     public string Role { get; set; } = UserRoles.Player;
+
+    public bool IsSuspended { get; set; }
 
     public ICollection<Team> OwnedTeams { get; set; } = new List<Team>();
     public ICollection<TeamMember> TeamMemberships { get; set; } = new List<TeamMember>();

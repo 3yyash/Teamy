@@ -16,6 +16,7 @@ public static class DatabaseSeeder
         await SeedAdminAsync(context, passwordService, configuration);
         await SeedDemoDataAsync(context, passwordService);
         await EnrichDemoDataAsync(context);
+        await SeedStoreAsync(context);
     }
 
     private static async Task SeedRolesAsync(TeamyDbContext context)
@@ -167,13 +168,42 @@ public static class DatabaseSeeder
             field.Rating = profile.Rating;
             field.ReviewsCount = profile.Reviews;
             field.Facilities = profile.Facilities;
+            field.OpeningHour = field.PricingTier == "Elite" ? 14 : 16;
+            field.ClosingHour = 24;
+            field.IsActive = true;
         }
 
-        var teamProfiles = new Dictionary<string, (string Level, decimal Rating, int Wins, int Draws, int Losses, string Activity)>
+        var playerProfiles = new Dictionary<string, (string Image, string Position, decimal Rating)>
         {
-            ["Cairo Rovers"] = ("Advanced", 4.8m, 18, 4, 3, "Won 3 of their last 4 matches in Nasr City."),
-            ["Alex United"] = ("Intermediate", 4.6m, 12, 6, 5, "Hosting Friday evening friendlies in Alexandria."),
-            ["Delta Stars"] = ("Casual", 4.4m, 9, 5, 7, "Recruiting two defenders for weekly Delta matches.")
+            ["Ahmed Hassan Mahmoud"] = ("/images/person_1.jpg", "Winger", 4.7m),
+            ["Omar Khaled Mostafa"] = ("/images/person_2.jpg", "Midfielder", 4.6m),
+            ["Youssef Tarek Ali"] = ("/images/person_3.jpg", "Defender", 4.5m),
+            ["Karim Samir Fouad"] = ("/images/person_4.jpg", "Striker", 4.8m),
+            ["Mahmoud Adel Ibrahim"] = ("/images/person_5.jpg", "Captain", 4.7m),
+            ["Mostafa Nabil Saleh"] = ("/images/person_7.jpg", "Playmaker", 4.6m)
+        };
+
+        var users = await context.Users.ToListAsync();
+        foreach (var user in users)
+        {
+            if (playerProfiles.TryGetValue(user.Name, out var profile))
+            {
+                user.ProfileImageUrl = profile.Image;
+                user.Position = profile.Position;
+                user.Rating = profile.Rating;
+            }
+            else if (string.IsNullOrWhiteSpace(user.Position))
+            {
+                user.Position = user.Role;
+                user.Rating = 4.5m;
+            }
+        }
+
+        var teamProfiles = new Dictionary<string, (string Level, decimal Rating, int Wins, int Draws, int Losses, string Activity, string City, int MaxPlayers, string Description)>
+        {
+            ["Cairo Rovers"] = ("Advanced", 4.8m, 18, 4, 3, "Won 3 of their last 4 matches in Nasr City.", "Cairo", 14, "High-tempo Cairo squad focused on weekly competitive football."),
+            ["Alex United"] = ("Intermediate", 4.6m, 12, 6, 5, "Hosting Friday evening friendlies in Alexandria.", "Alexandria", 12, "Friendly coastal team with organized Friday match nights."),
+            ["Delta Stars"] = ("Casual", 4.4m, 9, 5, 7, "Recruiting two defenders for weekly Delta matches.", "Tanta", 16, "Community-first Delta squad open to new players.")
         };
 
         var teams = await context.Teams.ToListAsync();
@@ -190,6 +220,60 @@ public static class DatabaseSeeder
             team.Draws = profile.Draws;
             team.Losses = profile.Losses;
             team.RecentActivity = profile.Activity;
+            team.City = profile.City;
+            team.MaxPlayers = profile.MaxPlayers;
+            team.Description = profile.Description;
+            team.SportType = "Football";
+            team.LogoUrl = "/images/logo_1.png";
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedStoreAsync(TeamyDbContext context)
+    {
+        foreach (var name in new[] { "Footballs", "Jerseys", "Gloves", "Shoes", "Training", "Accessories" })
+        {
+            if (!await context.ProductCategories.AnyAsync(c => c.Name == name))
+            {
+                context.ProductCategories.Add(new ProductCategory { Name = name });
+            }
+        }
+
+        await context.SaveChangesAsync();
+
+        var categories = await context.ProductCategories.ToDictionaryAsync(c => c.Name, c => c.Id);
+        var products = new[]
+        {
+            new Product { Name = "Adidas UCL League Ball", ProductCategoryId = categories["Footballs"], Price = 1450, StockQuantity = 24, Rating = 4.8m, ImageUrl = "https://assets.adidas.com/images/w_600,f_auto,q_auto/9e80eec20ae34b3cbb55b88c75f37408_9366/UCL_League_Ball_White_IX4060_01_standard.jpg", Description = "White UEFA-style match football for weekly competitive games." },
+            new Product { Name = "Puma Orbita Training Ball", ProductCategoryId = categories["Footballs"], Price = 980, StockQuantity = 35, Rating = 4.6m, ImageUrl = "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_600,h_600/global/084073/01/fnd/EEA/fmt/png/ORBita-6-MS-Football", Description = "Durable training football for academy drills and friendly matches." },
+            new Product { Name = "Egypt Red Home Jersey", ProductCategoryId = categories["Jerseys"], Price = 1200, StockQuantity = 40, Rating = 4.7m, ImageUrl = "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_600,h_600/global/777069/01/fnd/EEA/fmt/png/Egypt-2024-Home-Men's-Replica-Jersey", Description = "Breathable red Egypt-inspired football jersey for match nights." },
+            new Product { Name = "Teamy Black Training Jersey", ProductCategoryId = categories["Jerseys"], Price = 650, StockQuantity = 55, Rating = 4.5m, ImageUrl = "https://images.unsplash.com/photo-1577212017184-80cc0da11082?auto=format&fit=crop&w=900&q=80", Description = "Lightweight black training jersey for squads and warmups." },
+            new Product { Name = "Pro Keeper Gloves", ProductCategoryId = categories["Gloves"], Price = 950, StockQuantity = 18, Rating = 4.6m, ImageUrl = "https://images.unsplash.com/photo-1606925797300-0b35e9d1794e?auto=format&fit=crop&w=900&q=80", Description = "Grip-focused goalkeeper gloves for turf and grass." },
+            new Product { Name = "Speed Turf Football Shoes", ProductCategoryId = categories["Shoes"], Price = 2300, StockQuantity = 16, Rating = 4.8m, ImageUrl = "https://assets.adidas.com/images/w_600,f_auto,q_auto/20ca1e89b60747c0974379365fe2ee2b_9366/Predator_League_Low_Firm_Ground_Boots_Blue_IG7760_01_standard.jpg", Description = "Light football boots built for fast cuts on artificial turf." },
+            new Product { Name = "Agility Cone Set", ProductCategoryId = categories["Training"], Price = 420, StockQuantity = 60, Rating = 4.5m, ImageUrl = "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=900&q=80", Description = "Training cones for speed, passing, and footwork drills." },
+            new Product { Name = "Resistance Bands Pack", ProductCategoryId = categories["Training"], Price = 360, StockQuantity = 45, Rating = 4.4m, ImageUrl = "https://images.unsplash.com/photo-1591291621164-2c6367723315?auto=format&fit=crop&w=900&q=80", Description = "Warmup and strength bands for football conditioning." },
+            new Product { Name = "Team Captain Armband", ProductCategoryId = categories["Accessories"], Price = 180, StockQuantity = 100, Rating = 4.4m, ImageUrl = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80", Description = "Adjustable captain armband for team leaders." },
+            new Product { Name = "Shin Guards Pro", ProductCategoryId = categories["Accessories"], Price = 520, StockQuantity = 48, Rating = 4.6m, ImageUrl = "https://images.unsplash.com/photo-1599586120429-48281b6f0ece?auto=format&fit=crop&w=900&q=80", Description = "Slim protective shin guards for weekly football matches." }
+        };
+
+        foreach (var product in products)
+        {
+            var existing = await context.Products.FirstOrDefaultAsync(p => p.Name == product.Name);
+            if (existing is null)
+            {
+                context.Products.Add(product);
+            }
+            else
+            {
+                existing.ProductCategoryId = product.ProductCategoryId;
+                existing.Price = product.Price;
+                existing.StockQuantity = Math.Max(existing.StockQuantity, product.StockQuantity);
+                existing.Rating = product.Rating;
+                existing.ImageUrl = product.ImageUrl;
+                existing.Description = product.Description;
+                existing.IsActive = true;
+            }
         }
 
         await context.SaveChangesAsync();

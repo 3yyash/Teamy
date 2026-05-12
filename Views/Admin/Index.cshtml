@@ -1,0 +1,277 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="teamy-section dashboard-page">
+    <div class="container-fluid dashboard-shell">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Admin command center</span>
+                <h2>Platform analytics and operations</h2>
+            </div>
+        </div>
+
+        <div class="stats-grid dashboard-stats">
+            @foreach (var stat in Model.Stats)
+            {
+                <div class="stat-card">
+                    <span>@stat.Label</span>
+                    <strong>@stat.Value</strong>
+                    <small>@stat.Hint</small>
+                </div>
+            }
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-7 mb-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="section-mini">
+                        <span class="eyebrow">Bookings</span>
+                        <h3>Status analytics</h3>
+                    </div>
+                    <div class="chart-bars">
+                        @foreach (var item in Model.BookingStatusChart)
+                        {
+                            var max = Math.Max(1, Model.BookingStatusChart.Max(x => x.Value));
+                            var width = item.Value * 100 / max;
+                            <div class="chart-row">
+                                <span>@item.Label</span>
+                                <div><em style="width:@width%"></em></div>
+                                <strong>@item.Value.ToString("N0")</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 mb-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="section-mini">
+                        <span class="eyebrow">Revenue</span>
+                        <h3>Paid payment trend</h3>
+                    </div>
+                    <div class="mini-chart">
+                        @foreach (var item in Model.RevenueChart)
+                        {
+                            var max = Math.Max(1, Model.RevenueChart.Max(x => x.Value));
+                            var height = Math.Max(12, item.Value * 100 / max);
+                            <span style="height:@height%" title="@item.Label - @item.Value.ToString("N0") EGP"></span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Users</h3>
+                    <span class="pill">@Model.Users.Count accounts</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+                                <td><strong>@user.Name</strong><span>@user.Email</span></td>
+                                <td>@user.Role</td>
+                                <td><span class="status-badge @(user.IsSuspended ? "status-failed" : "status-paid")">@(user.IsSuspended ? "Suspended" : "Active")</span></td>
+                                <td class="table-actions">
+                                    <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-sm btn-light">Edit</a>
+                                    <form asp-action="ToggleUser" asp-route-id="@user.Id" method="post"><button class="btn btn-sm btn-light" type="submit">@(user.IsSuspended ? "Unban" : "Ban")</button></form>
+                                    <form asp-action="DeleteUser" asp-route-id="@user.Id" method="post"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Fields</h3>
+                    <span class="pill">@Model.Fields.Count playgrounds</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>Field</th><th>Owner</th><th>Price</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var field in Model.Fields)
+                        {
+                            <tr>
+                                <td><strong>@field.Name</strong><span>@field.Location</span></td>
+                                <td>@(field.Owner?.Name ?? "Unassigned")</td>
+                                <td>@field.PricePerHour.ToString("N0") EGP</td>
+                                <td class="table-actions">
+                                    <a asp-action="EditField" asp-route-id="@field.Id" class="btn btn-sm btn-light">Edit</a>
+                                    <form asp-action="DeleteField" asp-route-id="@field.Id" method="post"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Bookings</h3>
+                    <span class="pill">@Model.Bookings.Count latest</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>Player</th><th>Field</th><th>Time</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var booking in Model.Bookings)
+                        {
+                            <tr>
+                                <td>@booking.User.Name</td>
+                                <td>@booking.Field.Name</td>
+                                <td>@booking.DateTime.ToString("MMM d, h:mm tt")</td>
+                                <td><span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span></td>
+                                <td class="table-actions">
+                                    <form asp-action="BookingStatus" method="post">
+                                        <input type="hidden" name="id" value="@booking.Id">
+                                        <input type="hidden" name="status" value="@BookingStatuses.Confirmed">
+                                        <button class="btn btn-sm btn-light" type="submit">Accept</button>
+                                    </form>
+                                    <form asp-action="BookingStatus" method="post">
+                                        <input type="hidden" name="id" value="@booking.Id">
+                                        <input type="hidden" name="status" value="@BookingStatuses.Cancelled">
+                                        <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Roles & Activity</h3>
+                    <span class="pill">@Model.Roles.Count roles</span>
+                </div>
+                <div class="role-cloud">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <span>@role.Name</span>
+                    }
+                </div>
+                <div class="activity-feed mt-4">
+                    @foreach (var log in Model.ActivityLogs)
+                    {
+                        <div>
+                            <strong>@log.Action</strong>
+                            <span>@log.Area • @log.Details • @log.CreatedAt.ToString("MMM d, h:mm tt")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Teams</h3>
+                    <span class="pill">@Model.Teams.Count squads</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>Team</th><th>Captain</th><th>Level</th><th>Record</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <tr>
+                                <td><strong>@team.Name</strong><span>@team.City • @team.SportType • @team.Members.Count/@team.MaxPlayers players</span></td>
+                                <td>@team.Owner.Name</td>
+                                <td>@team.SkillLevel</td>
+                                <td>@team.Wins W / @team.Draws D / @team.Losses L</td>
+                                <td class="table-actions">
+                                    <a asp-controller="Team" asp-action="Details" asp-route-id="@team.Id" class="btn btn-sm btn-light">Details</a>
+                                    <a asp-controller="Team" asp-action="Edit" asp-route-id="@team.Id" class="btn btn-sm btn-light">Edit</a>
+                                    <form asp-action="DeleteTeam" asp-route-id="@team.Id" method="post"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Store Orders</h3>
+                    <span class="pill">@Model.Orders.Count latest</span>
+                </div>
+                <div class="table-filter-strip">
+                    <div class="search-shell">
+                        <span class="icon-search"></span>
+                        <input type="search" class="teamy-search" data-filter-target=".admin-order-row" placeholder="Search orders, customers, phone, or status">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr class="admin-order-row" data-filter-text="@($"{order.Id} {order.CustomerName} {order.Phone} {order.Status} {order.PaymentStatus} {string.Join(" ", order.Items.Select(item => item.Product.Name))}")">
+                                <td>#@order.Id<span>@order.CreatedAt.ToString("MMM d, h:mm tt")</span></td>
+                                <td><strong>@order.CustomerName</strong><span>@order.Phone</span></td>
+                                <td>@order.Items.Sum(item => item.Quantity)</td>
+                                <td>@order.TotalAmount.ToString("N0") EGP</td>
+                                <td><span class="status-badge status-@order.PaymentStatus.ToLowerInvariant()">@order.Status / @order.PaymentStatus</span></td>
+                                <td class="table-actions">
+                                    <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-light">Manage</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Payments</h3>
+                    <span class="pill">@Model.Payments.Count latest</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>Booking</th><th>Field</th><th>Amount</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td>#@payment.BookingId</td>
+                                <td>@payment.Booking.Field.Name</td>
+                                <td>@payment.Amount.ToString("N0") EGP</td>
+                                <td><span class="status-badge status-@payment.Status.ToLowerInvariant()">@payment.Status</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Store Reviews</h3>
+                    <span class="pill">@Model.ProductReviews.Count latest</span>
+                </div>
+                <div class="activity-feed">
+                    @foreach (var review in Model.ProductReviews)
+                    {
+                        <div>
+                            <strong>@review.Product.Name - @review.Rating/5</strong>
+                            <span>@review.User.Name - @review.Comment</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

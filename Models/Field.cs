@@ -29,6 +29,10 @@ public class Field
     [MaxLength(300)]
     public string Facilities { get; set; } = string.Empty;
 
+    public int OpeningHour { get; set; } = 16;
+    public int ClosingHour { get; set; } = 23;
+    public bool IsActive { get; set; } = true;
+
     public decimal Rating { get; set; } = 4.6m;
     public int ReviewsCount { get; set; } = 24;
 

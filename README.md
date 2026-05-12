@@ -412,8 +412,37 @@ dotnet ef database update
 - **Framework:** ASP.NET Core 8.0
 - **ORM:** Entity Framework Core 8.0
 - **Database:** SQL Server (LocalDB/Express)
-- **Authentication:** Session-based
+- **Authentication:** Session-based plus optional Google OAuth
 - **Architecture:** MVC (Model-View-Controller)
+
+---
+
+## Google OAuth Setup
+
+Google sign-in is fully wired, but it requires real Google OAuth credentials.
+
+Add these values in `appsettings.json`, user secrets, or environment variables:
+
+```json
+"Authentication": {
+  "Google": {
+    "ClientId": "YOUR_GOOGLE_CLIENT_ID",
+    "ClientSecret": "YOUR_GOOGLE_CLIENT_SECRET"
+  }
+}
+```
+
+Use this redirect URI in Google Cloud Console:
+
+```text
+https://localhost:5001/signin-google
+```
+
+For the local script URL, also add:
+
+```text
+http://localhost:5087/signin-google
+```
 
 ### Frontend
 - **HTML5** - Markup

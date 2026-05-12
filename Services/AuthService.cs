@@ -8,6 +8,7 @@ public interface IAuthService
 {
     Task<User?> LoginAsync(string email, string password);
     Task<(bool Succeeded, string? Error, User? User)> RegisterAsync(string name, string email, string password, string role, string phone = "");
+    Task<User> GetOrCreateGoogleUserAsync(string email, string name, string googleSubject, string profileImageUrl);
 }
 
 public class AuthService : IAuthService
@@ -24,7 +25,7 @@ public class AuthService : IAuthService
     public async Task<User?> LoginAsync(string email, string password)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-        return user is not null && _passwordService.Verify(password, user.Password) ? user : null;
+        return user is not null && !user.IsSuspended && _passwordService.Verify(password, user.Password) ? user : null;
     }
 
     public async Task<(bool Succeeded, string? Error, User? User)> RegisterAsync(string name, string email, string password, string role, string phone = "")
@@ -58,5 +59,36 @@ public class AuthService : IAuthService
         }
 
         return (true, null, user);
+    }
+
+    public async Task<User> GetOrCreateGoogleUserAsync(string email, string name, string googleSubject, string profileImageUrl)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email || u.GoogleSubject == googleSubject);
+        if (user is null)
+        {
+            user = new User
+            {
+                Name = string.IsNullOrWhiteSpace(name) ? email.Split('@')[0] : name,
+                Email = email,
+                Password = _passwordService.Hash(Guid.NewGuid().ToString("N")),
+                Role = UserRoles.Player,
+                GoogleSubject = googleSubject,
+                ProfileImageUrl = profileImageUrl,
+                Position = "Player",
+                Rating = 4.5m
+            };
+            _context.Users.Add(user);
+        }
+        else
+        {
+            user.GoogleSubject = googleSubject;
+            if (!string.IsNullOrWhiteSpace(profileImageUrl))
+            {
+                user.ProfileImageUrl = profileImageUrl;
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        return user;
     }
 }

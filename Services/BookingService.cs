@@ -11,7 +11,7 @@ public interface IBookingService
     Task<int> CountAsync();
     Task<Booking?> GetBookingAsync(int id);
     Task<bool> IsAvailableAsync(int fieldId, DateTime dateTime);
-    Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime);
+    Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime, int? teamId = null);
 }
 
 public class BookingService : IBookingService
@@ -59,13 +59,30 @@ public class BookingService : IBookingService
 
     public async Task<bool> IsAvailableAsync(int fieldId, DateTime dateTime)
     {
+        var field = await _context.Fields.FindAsync(fieldId);
+        if (field is null || !field.IsActive || dateTime.Hour < field.OpeningHour || dateTime.Hour >= field.ClosingHour)
+        {
+            return false;
+        }
+
+        var isBlocked = await _context.FieldAvailabilities.AnyAsync(slot =>
+            slot.FieldId == fieldId &&
+            slot.Date.Date == dateTime.Date &&
+            dateTime.Hour >= slot.StartHour &&
+            dateTime.Hour < slot.EndHour);
+
+        if (isBlocked)
+        {
+            return false;
+        }
+
         return !await _context.Bookings.AnyAsync(booking =>
             booking.FieldId == fieldId &&
             booking.DateTime == dateTime &&
             booking.Status != BookingStatuses.Cancelled);
     }
 
-    public async Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime)
+    public async Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime, int? teamId = null)
     {
         var field = await _context.Fields.FindAsync(fieldId);
         if (field is null)
@@ -87,6 +104,7 @@ public class BookingService : IBookingService
         {
             UserId = userId,
             FieldId = fieldId,
+            TeamId = teamId,
             DateTime = dateTime,
             Status = BookingStatuses.PendingPayment
         };

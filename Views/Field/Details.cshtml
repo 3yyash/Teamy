@@ -3,6 +3,8 @@
     ViewData["Title"] = Model.Name;
     var facilities = Model.Facilities.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     var upcoming = Model.Bookings.Where(b => b.DateTime >= DateTime.Today).OrderBy(b => b.DateTime).Take(4).ToList();
+    var gallery = ViewBag.Gallery as List<FieldImage> ?? [];
+    var blockedSlots = ViewBag.BlockedSlots as List<FieldAvailability> ?? [];
 }
 
 <section class="teamy-section">
@@ -19,6 +21,20 @@
                 <a asp-controller="Booking" asp-action="Create" asp-route-fieldId="@Model.Id" class="btn btn-primary">Book this playground</a>
             </div>
         </div>
+
+        @if (gallery.Any())
+        {
+            <div class="row mt-4">
+                @foreach (var image in gallery)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="playground-card">
+                            <div class="playground-media" style="background-image:url('@image.ImageUrl')"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
 
         <div class="row mt-4">
             <div class="col-lg-7 mb-4">
@@ -64,6 +80,21 @@
                                     <span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span>
                                 </div>
                             }
+                        </div>
+                    }
+                    @if (blockedSlots.Any())
+                    {
+                        <div class="mt-4">
+                            <span class="eyebrow">Blocked slots</span>
+                            <div class="stack-list mt-2">
+                                @foreach (var slot in blockedSlots)
+                                {
+                                    <div class="stack-item compact">
+                                        <div><strong>@slot.Date.ToString("MMM d")</strong><span>@slot.StartHour:00-@slot.EndHour:00</span></div>
+                                        <span class="status-badge status-failed">@slot.Reason</span>
+                                    </div>
+                                }
+                            </div>
                         </div>
                     }
                 </div>

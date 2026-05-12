@@ -10,6 +10,8 @@ public class LoginViewModel
 
     [Required, DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
+
+    public bool RememberMe { get; set; }
 }
 
 public class RegisterViewModel
@@ -23,7 +25,8 @@ public class RegisterViewModel
     [Phone, MaxLength(20)]
     public string Phone { get; set; } = string.Empty;
 
-    [Required, MinLength(6), DataType(DataType.Password)]
+    [Required, MinLength(8), DataType(DataType.Password)]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$", ErrorMessage = "Password must include uppercase, lowercase, and a number.")]
     public string Password { get; set; } = string.Empty;
 
     [Required]

@@ -122,6 +122,84 @@
     });
   });
 
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = button.closest(".floating-field")?.querySelector("input");
+      if (!input) {
+        return;
+      }
+
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.textContent = show ? "Hide" : "Show";
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+  });
+
+  document.querySelectorAll("[data-toggle-members]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const panel = document.querySelector("[data-members-expanded]");
+      if (!panel) {
+        return;
+      }
+
+      panel.classList.toggle("d-none");
+      button.textContent = panel.classList.contains("d-none") ? "Show all team members" : "Hide team members";
+    });
+  });
+
+  document.querySelectorAll("[data-upload-zone] input[type='file']").forEach((input) => {
+    input.addEventListener("change", () => {
+      const zone = input.closest("[data-upload-zone]");
+      const label = zone?.querySelector("span");
+      if (label && input.files?.length) {
+        label.textContent = input.files.length === 1 ? input.files[0].name : `${input.files.length} files selected`;
+      }
+      zone?.classList.toggle("has-file", Boolean(input.files?.length));
+    });
+  });
+
+  const paymentForm = document.querySelector("[data-payment-form]");
+  if (paymentForm) {
+    const numberInput = paymentForm.querySelector("[data-card-number]");
+    const expiryInput = paymentForm.querySelector("[data-card-expiry]");
+    const cvvInput = paymentForm.querySelector("[data-card-cvv]");
+    const previewNumber = document.querySelector("[data-card-preview-number]");
+    const previewName = document.querySelector("[data-card-preview-name]");
+    const previewExpiry = document.querySelector("[data-card-preview-expiry]");
+
+    numberInput?.addEventListener("input", () => {
+      const digits = numberInput.value.replace(/\D/g, "").slice(0, 16);
+      numberInput.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+      if (previewNumber) {
+        previewNumber.textContent = numberInput.value || "•••• •••• •••• ••••";
+      }
+    });
+
+    expiryInput?.addEventListener("input", () => {
+      const digits = expiryInput.value.replace(/\D/g, "").slice(0, 4);
+      expiryInput.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+      if (previewExpiry) {
+        previewExpiry.textContent = expiryInput.value || "MM/YY";
+      }
+    });
+
+    cvvInput?.addEventListener("input", () => {
+      cvvInput.value = cvvInput.value.replace(/\D/g, "").slice(0, 4);
+    });
+
+    paymentForm.querySelector("[name='CardholderName']")?.addEventListener("input", (event) => {
+      if (previewName) {
+        previewName.textContent = event.target.value || "CARDHOLDER";
+      }
+    });
+
+    paymentForm.addEventListener("submit", () => {
+      paymentForm.querySelector(".auth-submit")?.classList.add("is-loading");
+      document.querySelector("[data-card-preview]")?.classList.add("is-processing");
+    });
+  }
+
   const loginForm = document.querySelector("[data-ajax-login='true']");
   if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {

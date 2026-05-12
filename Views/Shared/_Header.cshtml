@@ -10,6 +10,7 @@
     new { Title = "Teams", Controller = "Team", Action = "Index" },
     new { Title = "Bookings", Controller = "Booking", Action = "Index" },
     new { Title = "Coaches", Controller = "Coach", Action = "Index" },
+    new { Title = "Store", Controller = "Store", Action = "Index" },
     new { Title = "Blog", Controller = "Home", Action = "Blog" },
     new { Title = "Contact", Controller = "Home", Action = "Contact" },
   };
@@ -49,6 +50,17 @@
             }
             else
             {
+              @if (role == UserRoles.Admin)
+              {
+                <li><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a></li>
+                <li><a class="nav-link" asp-controller="ProductAdmin" asp-action="Index">Products</a></li>
+              }
+              @if (role == UserRoles.Owner || role == UserRoles.Admin)
+              {
+                <li><a class="nav-link" asp-controller="Owner" asp-action="Index">Owner</a></li>
+              }
+              <li><a class="nav-link" asp-controller="Team" asp-action="Create">Create Team</a></li>
+              <li><a class="nav-link" asp-controller="Notification" asp-action="Index">Alerts</a></li>
               <li><span class="nav-link text-white">@userName (@role)</span></li>
               <li>
                 <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">

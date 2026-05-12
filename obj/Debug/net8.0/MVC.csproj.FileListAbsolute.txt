@@ -138,3 +138,4 @@ C:\Yahya\My projects\Teamy\obj\Debug\net8.0\refint\MVC.dll
 C:\Yahya\My projects\Teamy\obj\Debug\net8.0\MVC.pdb
 C:\Yahya\My projects\Teamy\obj\Debug\net8.0\MVC.genruntimeconfig.cache
 C:\Yahya\My projects\Teamy\obj\Debug\net8.0\ref\MVC.dll
+C:\Yahya\My projects\Teamy\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.Google.dll
