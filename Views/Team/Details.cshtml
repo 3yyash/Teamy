@@ -41,10 +41,26 @@
             <div class="col-lg-6 mb-4">
                 <div class="teamy-card dashboard-card">
                     <div class="dashboard-card-head"><h3>Members</h3><span class="pill">@Model.Team.Members.Count players</span></div>
-                    <div class="member-list">
+                    <div class="member-list member-list-featured">
                         @foreach (var member in Model.Team.Members)
                         {
-                            <span>@member.User.Name - @member.User.Role</span>
+                            <a asp-controller="Profile" asp-action="Details" asp-route-id="@member.UserId" class="member-chip">
+                                <img src="@(string.IsNullOrWhiteSpace(member.User.ProfileImageUrl) ? "/images/logo.png" : member.User.ProfileImageUrl)" alt="@member.User.Name">
+                                <span><strong>@member.User.Name</strong><small>@member.User.Position - @member.User.Role - @member.User.Rating.ToString("0.0") rating</small></span>
+                            </a>
+                        }
+                    </div>
+                    <button class="btn btn-light mt-3" type="button" data-toggle-members>Show all team members</button>
+                    <div class="member-grid-expanded mt-3 d-none" data-members-expanded>
+                        @foreach (var member in Model.Team.Members)
+                        {
+                            var userBookings = member.User.Bookings.Count;
+                            <a asp-controller="Profile" asp-action="Details" asp-route-id="@member.UserId" class="teamy-card member-profile-card">
+                                <img src="@(string.IsNullOrWhiteSpace(member.User.ProfileImageUrl) ? "/images/logo.png" : member.User.ProfileImageUrl)" alt="@member.User.Name">
+                                <strong>@member.User.Name</strong>
+                                <span>@member.User.Position</span>
+                                <small>@member.User.Rating.ToString("0.0") rating - @userBookings bookings</small>
+                            </a>
                         }
                     </div>
                     @if (Model.IsCaptain)

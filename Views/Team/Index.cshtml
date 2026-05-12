@@ -13,6 +13,13 @@
             <a asp-action="Create" class="btn btn-primary">Create team</a>
         </div>
 
+        <a asp-action="Create" class="teamy-card dashboard-card create-team-layer d-block mb-4">
+            <span class="eyebrow">Create Team</span>
+            <h3>Start your squad and invite players</h3>
+            <p>Build a team profile, upload a logo, choose your level, and connect future bookings to your squad.</p>
+            <span class="btn btn-primary">Create team</span>
+        </a>
+
         <div class="experience-toolbar">
             <div class="search-shell">
                 <span class="icon-search"></span>
@@ -69,7 +76,7 @@
                                 <p>@team.Description</p>
                             }
                             <div class="member-list">
-                                @foreach (var member in team.Members.Take(4))
+                                @foreach (var member in team.Members)
                                 {
                                     <span>@member.User.Name</span>
                                 }

@@ -35,6 +35,10 @@ public class TeamyDbContext : DbContext
             .HasIndex(user => user.Email)
             .IsUnique();
 
+        modelBuilder.Entity<User>()
+            .Property(user => user.Rating)
+            .HasPrecision(3, 2);
+
         modelBuilder.Entity<AppRole>()
             .HasIndex(role => role.Name)
             .IsUnique();

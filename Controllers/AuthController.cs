@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
+using System.Security.Claims;
 using MVC.Services;
 using MVC.ViewModels;
 
@@ -7,10 +10,12 @@ namespace MVC.Controllers;
 public class AuthController : Controller
 {
     private readonly IAuthService _authService;
+    private readonly IConfiguration _configuration;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IConfiguration configuration)
     {
         _authService = authService;
+        _configuration = configuration;
     }
 
     [HttpGet]
@@ -91,8 +96,43 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult GoogleLogin()
     {
-        TempData["Toast"] = "Google Sign-In is ready for OAuth configuration. Add Google ClientId and ClientSecret to enable it.";
-        return RedirectToAction(nameof(Login));
+        if (string.IsNullOrWhiteSpace(_configuration["Authentication:Google:ClientId"]) ||
+            string.IsNullOrWhiteSpace(_configuration["Authentication:Google:ClientSecret"]))
+        {
+            TempData["Toast"] = "Google OAuth needs Authentication:Google:ClientId and ClientSecret in configuration.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var properties = new AuthenticationProperties { RedirectUri = Url.Action(nameof(GoogleCallback)) };
+        return Challenge(properties, GoogleDefaults.AuthenticationScheme);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GoogleCallback()
+    {
+        var result = await HttpContext.AuthenticateAsync("ExternalGoogle");
+        if (!result.Succeeded || result.Principal is null)
+        {
+            TempData["Toast"] = "Google sign-in could not be completed.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var email = result.Principal.FindFirstValue(ClaimTypes.Email);
+        var name = result.Principal.FindFirstValue(ClaimTypes.Name) ?? email;
+        var subject = result.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        var picture = result.Principal.FindFirstValue("picture") ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(subject))
+        {
+            TempData["Toast"] = "Google did not return a verified email.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var user = await _authService.GetOrCreateGoogleUserAsync(email, name ?? email, subject, picture);
+        await HttpContext.SignOutAsync("ExternalGoogle");
+        SignIn(user.Id, user.Name, user.Role, true, user.Email);
+        TempData["Toast"] = "Signed in with Google.";
+        return RedirectToAction("Index", "Home");
     }
 
     [HttpPost]

@@ -84,9 +84,35 @@ public class OwnerController : Controller
             return View("EditField", model);
         }
 
+        if (model.ClosingHour <= model.OpeningHour)
+        {
+            ModelState.AddModelError(nameof(model.ClosingHour), "Closing hour must be after opening hour.");
+            return View("EditField", model);
+        }
+
         var field = await _managementService.UpsertFieldAsync(model, _currentUser.UserId, _environment.WebRootPath);
         await _activityLogService.LogAsync(_currentUser.UserId, "Owner", model.Id == 0 ? "Created field" : "Updated field", field.Name);
         TempData["Toast"] = "Field saved successfully.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteField(int id)
+    {
+        if (!IsOwner())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!_currentUser.IsInRole(UserRoles.Admin) && !await _managementService.FieldBelongsToOwnerAsync(id, _currentUser.UserId!.Value))
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
+        await _managementService.DeleteFieldAsync(id);
+        await _activityLogService.LogAsync(_currentUser.UserId, "Owner", "Deleted field", $"Field #{id}");
+        TempData["Toast"] = "Field deleted.";
         return RedirectToAction(nameof(Index));
     }
 

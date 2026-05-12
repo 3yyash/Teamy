@@ -24,6 +24,13 @@
             }
         </div>
 
+        <a asp-action="CreateField" class="teamy-card dashboard-card owner-add-field-cta d-block mt-4">
+            <span class="eyebrow">Add field</span>
+            <h3>Open a new playground for bookings</h3>
+            <p>Upload photos, configure prices, set hours, add amenities, and publish availability from one workflow.</p>
+            <span class="btn btn-primary">Add new field</span>
+        </a>
+
         <div class="row mt-4">
             <div class="col-lg-5 mb-4">
                 <div class="teamy-card dashboard-card">
@@ -43,6 +50,14 @@
                             </div>
                         }
                     </div>
+                    @if (Model.MostBookedField is not null)
+                    {
+                        <div class="teamy-card mt-4">
+                            <span class="eyebrow">Most booked</span>
+                            <h3>@Model.MostBookedField.Name</h3>
+                            <p>@Model.MostBookedField.Location</p>
+                        </div>
+                    }
                 </div>
             </div>
             <div class="col-lg-7 mb-4">
@@ -61,7 +76,10 @@
                                     <span>@field.Location</span>
                                     <small>@field.PricePerHour.ToString("N0") EGP • @field.OpeningHour:00-@field.ClosingHour:00 • ★ @field.Rating.ToString("0.0")</small>
                                 </div>
-                                <a asp-action="EditField" asp-route-id="@field.Id" class="btn btn-sm btn-light">Edit</a>
+                                <div class="table-actions">
+                                    <a asp-action="EditField" asp-route-id="@field.Id" class="btn btn-sm btn-light">Edit</a>
+                                    <form asp-action="DeleteField" asp-route-id="@field.Id" method="post"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                                </div>
                             </article>
                         }
                     </div>

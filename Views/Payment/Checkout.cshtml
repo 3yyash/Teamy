@@ -1,17 +1,68 @@
-@model Booking
+@model PaymentCardViewModel
 @{
-    ViewData["Title"] = "Checkout";
+    ViewData["Title"] = "Visa Payment";
+    var booking = Model.Booking!;
 }
 
-<div class="container teamy-section">
-    <div class="teamy-card detail-card">
-        <h2>Payment</h2>
-        <p>Field: @Model.Field.Name</p>
-        <p>Time: @Model.DateTime.ToString("g")</p>
-        <div class="price">@Model.Field.PricePerHour.ToString("N0") EGP</div>
-        <form asp-action="Pay" method="post">
-            <input type="hidden" name="bookingId" value="@Model.Id">
-            <button class="btn btn-primary" type="submit">Pay Now</button>
-        </form>
+<section class="teamy-section payment-page">
+    <div class="container">
+        @if (TempData["PaymentError"] is not null)
+        {
+            <div class="alert alert-danger">@TempData["PaymentError"]</div>
+        }
+        <div class="booking-layout">
+            <form asp-action="Pay" method="post" class="teamy-card form-card auth-panel payment-form" data-payment-form>
+                <input asp-for="BookingId" type="hidden">
+                <span class="eyebrow">Secure card payment</span>
+                <h2>Confirm your booking</h2>
+                <p class="form-intro">Use any 16-digit test card. Numbers ending in 0 simulate a declined response.</p>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group floating-field">
+                    <input asp-for="CardholderName" class="form-control" placeholder=" ">
+                    <label asp-for="CardholderName">Cardholder name</label>
+                    <span asp-validation-for="CardholderName" class="text-danger"></span>
+                </div>
+                <div class="form-group floating-field">
+                    <input asp-for="CardNumber" class="form-control" placeholder=" " inputmode="numeric" autocomplete="cc-number" data-card-number>
+                    <label asp-for="CardNumber">Card number</label>
+                    <span asp-validation-for="CardNumber" class="text-danger"></span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6 floating-field">
+                        <input asp-for="Expiry" class="form-control" placeholder=" " inputmode="numeric" autocomplete="cc-exp" data-card-expiry>
+                        <label asp-for="Expiry">Expiry MM/YY</label>
+                        <span asp-validation-for="Expiry" class="text-danger"></span>
+                    </div>
+                    <div class="form-group col-md-6 floating-field">
+                        <input asp-for="Cvv" class="form-control" placeholder=" " inputmode="numeric" autocomplete="cc-csc" maxlength="4" data-card-cvv>
+                        <label asp-for="Cvv">CVV</label>
+                        <span asp-validation-for="Cvv" class="text-danger"></span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block auth-submit" type="submit">
+                    <span>Pay @booking.Field.PricePerHour.ToString("N0") EGP</span>
+                    <span class="button-loader"></span>
+                </button>
+            </form>
+
+            <div class="teamy-card dashboard-card">
+                <div class="card-preview" data-card-preview>
+                    <span>TEAMY VISA</span>
+                    <strong data-card-preview-number>•••• •••• •••• ••••</strong>
+                    <div><small data-card-preview-name>CARDHOLDER</small><small data-card-preview-expiry>MM/YY</small></div>
+                </div>
+                <div class="dashboard-card-head mt-4">
+                    <h3>@booking.Field.Name</h3>
+                    <span class="price">@booking.Field.PricePerHour.ToString("N0") EGP</span>
+                </div>
+                <div class="stack-list">
+                    <div class="stack-item compact"><div><strong>Time</strong><span>@booking.DateTime.ToString("MMM d, h:mm tt")</span></div></div>
+                    <div class="stack-item compact"><div><strong>Status</strong><span>@booking.Status</span></div></div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

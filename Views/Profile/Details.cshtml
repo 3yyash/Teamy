@@ -1,0 +1,43 @@
+@model User
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="teamy-card dashboard-card profile-hero-card">
+            <img src="@(string.IsNullOrWhiteSpace(Model.ProfileImageUrl) ? "/images/logo.png" : Model.ProfileImageUrl)" alt="@Model.Name">
+            <div>
+                <span class="eyebrow">@Model.Role profile</span>
+                <h2>@Model.Name</h2>
+                <p>@Model.Position - @Model.Email</p>
+                <div class="team-meta-grid">
+                    <span><strong>@Model.Rating.ToString("0.0")</strong> rating</span>
+                    <span><strong>@Model.TeamMemberships.Count</strong> teams</span>
+                    <span><strong>@Model.Bookings.Count</strong> bookings</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid mt-4">
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head"><h3>Teams</h3><span class="pill">@Model.TeamMemberships.Count</span></div>
+                <div class="activity-feed">
+                    @foreach (var membership in Model.TeamMemberships)
+                    {
+                        <div><strong>@membership.Team.Name</strong><span>@membership.Team.SkillLevel - @membership.Team.City</span></div>
+                    }
+                </div>
+            </div>
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head"><h3>Recent bookings</h3><span class="pill">@Model.Bookings.Count</span></div>
+                <div class="activity-feed">
+                    @foreach (var booking in Model.Bookings.OrderByDescending(b => b.DateTime).Take(8))
+                    {
+                        <div><strong>@booking.Field.Name</strong><span>@booking.DateTime.ToString("MMM d, h:mm tt") - @booking.Status</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -32,7 +32,7 @@ public class CheckoutViewModel
     [Required, MaxLength(120)]
     public string CustomerName { get; set; } = string.Empty;
 
-    [Required, Phone, MaxLength(20)]
+    [Required, RegularExpression(@"^(010|011|012|015)\d{8}$", ErrorMessage = "Use a valid Egyptian mobile number like 01012345678."), MaxLength(20)]
     public string Phone { get; set; } = string.Empty;
 
     [Required, MaxLength(300)]

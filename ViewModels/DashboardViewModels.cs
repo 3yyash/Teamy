@@ -19,6 +19,7 @@ public class AdminDashboardViewModel
     public List<Team> Teams { get; set; } = [];
     public List<Payment> Payments { get; set; } = [];
     public List<Order> Orders { get; set; } = [];
+    public List<ProductReview> ProductReviews { get; set; } = [];
     public List<AppRole> Roles { get; set; } = [];
     public List<ActivityLog> ActivityLogs { get; set; } = [];
     public List<ChartPoint> BookingStatusChart { get; set; } = [];
@@ -32,6 +33,9 @@ public class OwnerDashboardViewModel
     public List<Booking> Bookings { get; set; } = [];
     public List<Payment> Payments { get; set; } = [];
     public List<ChartPoint> PeakHours { get; set; } = [];
+    public Field? MostBookedField { get; set; }
+    public int PendingBookings { get; set; }
+    public int ReviewsCount { get; set; }
 }
 
 public class ChartPoint

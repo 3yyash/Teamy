@@ -42,7 +42,9 @@ public class DashboardService : IDashboardService
                 new DashboardStat { Label = "Fields", Value = (await _context.Fields.CountAsync()).ToString("N0"), Hint = "Active playground inventory" },
                 new DashboardStat { Label = "Bookings", Value = (await _context.Bookings.CountAsync()).ToString("N0"), Hint = "All-time reservations" },
                 new DashboardStat { Label = "Revenue", Value = $"{revenue:N0} EGP", Hint = "Paid booking value" },
-                new DashboardStat { Label = "Teams", Value = (await _context.Teams.CountAsync()).ToString("N0"), Hint = "Community squads" }
+                new DashboardStat { Label = "Teams", Value = (await _context.Teams.CountAsync()).ToString("N0"), Hint = "Community squads" },
+                new DashboardStat { Label = "Orders", Value = (await _context.Orders.CountAsync()).ToString("N0"), Hint = "Store checkout flow" },
+                new DashboardStat { Label = "Reviews", Value = (await _context.ProductReviews.CountAsync()).ToString("N0"), Hint = "Product feedback" }
             ],
             Users = await _context.Users.OrderBy(u => u.Name).ToListAsync(),
             Fields = await _context.Fields.Include(f => f.Owner).OrderBy(f => f.Name).ToListAsync(),
@@ -50,6 +52,7 @@ public class DashboardService : IDashboardService
             Teams = await _context.Teams.Include(t => t.Owner).Include(t => t.Members).ThenInclude(m => m.User).OrderBy(t => t.Name).ToListAsync(),
             Payments = payments.OrderByDescending(p => p.Id).Take(12).ToList(),
             Orders = orders,
+            ProductReviews = await _context.ProductReviews.Include(r => r.User).Include(r => r.Product).OrderByDescending(r => r.CreatedAt).Take(12).ToListAsync(),
             Roles = await _context.AppRoles.OrderBy(r => r.Name).ToListAsync(),
             ActivityLogs = await _context.ActivityLogs.Include(l => l.User).OrderByDescending(l => l.CreatedAt).Take(12).ToListAsync(),
             BookingStatusChart = await _context.Bookings.GroupBy(b => b.Status).Select(g => new ChartPoint { Label = g.Key, Value = g.Count() }).ToListAsync(),
@@ -76,6 +79,7 @@ public class DashboardService : IDashboardService
             .ToListAsync();
         var payments = bookings.Where(b => b.Payment is not null).Select(b => b.Payment!).ToList();
         var revenue = payments.Where(p => p.Status == PaymentStatuses.Paid).Sum(p => p.Amount);
+        var mostBookedFieldId = bookings.GroupBy(b => b.FieldId).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
 
         return new OwnerDashboardViewModel
         {
@@ -84,11 +88,16 @@ public class DashboardService : IDashboardService
                 new DashboardStat { Label = "My fields", Value = fields.Count.ToString("N0"), Hint = "Owned playgrounds" },
                 new DashboardStat { Label = "Bookings", Value = bookings.Count.ToString("N0"), Hint = "Reservations on your fields" },
                 new DashboardStat { Label = "Revenue", Value = $"{revenue:N0} EGP", Hint = "Confirmed payments" },
+                new DashboardStat { Label = "Pending", Value = bookings.Count(b => b.Status == BookingStatuses.PendingPayment).ToString("N0"), Hint = "Need action or payment" },
+                new DashboardStat { Label = "Reviews", Value = fields.Sum(f => f.ReviewsCount).ToString("N0"), Hint = "Across owned fields" },
                 new DashboardStat { Label = "Avg rating", Value = fields.Any() ? fields.Average(f => f.Rating).ToString("0.0") : "0.0", Hint = "Across owned fields" }
             ],
             Fields = fields,
             Bookings = bookings.Take(16).ToList(),
             Payments = payments.OrderByDescending(p => p.Id).Take(12).ToList(),
+            MostBookedField = fields.FirstOrDefault(f => f.Id == mostBookedFieldId),
+            PendingBookings = bookings.Count(b => b.Status == BookingStatuses.PendingPayment),
+            ReviewsCount = fields.Sum(f => f.ReviewsCount),
             PeakHours = bookings
                 .GroupBy(b => b.DateTime.Hour)
                 .OrderByDescending(g => g.Count())

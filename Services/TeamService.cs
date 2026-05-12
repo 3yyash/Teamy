@@ -33,6 +33,7 @@ public class TeamService : ITeamService
             .Include(team => team.Owner)
             .Include(team => team.Members)
             .ThenInclude(member => member.User)
+            .ThenInclude(user => user.Bookings)
             .OrderBy(team => team.Name)
             .ToListAsync();
     }
@@ -43,6 +44,7 @@ public class TeamService : ITeamService
             .Include(team => team.Owner)
             .Include(team => team.Members)
             .ThenInclude(member => member.User)
+            .ThenInclude(user => user.Bookings)
             .Include(team => team.Bookings)
             .ThenInclude(booking => booking.Field)
             .Include(team => team.Invites)

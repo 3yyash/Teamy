@@ -6,12 +6,13 @@ namespace MVC.ViewModels;
 public class CreateTeamViewModel
 {
     [Required, MaxLength(100)]
+    [MinLength(3, ErrorMessage = "Team name must be at least 3 characters.")]
     public string Name { get; set; } = string.Empty;
 
     [MaxLength(500)]
     public string LogoUrl { get; set; } = string.Empty;
 
-    [MaxLength(500)]
+    [Required, MaxLength(500)]
     public string Description { get; set; } = string.Empty;
 
     [Range(5, 30)]

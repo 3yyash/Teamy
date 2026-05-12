@@ -125,6 +125,12 @@ public class AdminController : Controller
             return View("~/Views/Owner/EditField.cshtml", model);
         }
 
+        if (model.ClosingHour <= model.OpeningHour)
+        {
+            ModelState.AddModelError(nameof(model.ClosingHour), "Closing hour must be after opening hour.");
+            return View("~/Views/Owner/EditField.cshtml", model);
+        }
+
         await _managementService.UpsertFieldAsync(model, null, _environment.WebRootPath);
         await _activityLogService.LogAsync(_currentUser.UserId, "Admin", "Updated field", model.Name);
         TempData["Toast"] = "Field updated successfully.";

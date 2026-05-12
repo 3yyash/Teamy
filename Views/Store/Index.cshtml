@@ -15,7 +15,7 @@
                 <option value="">All categories</option>
                 @foreach (var category in Model.Categories)
                 {
-                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">@category.Name</option>
                 }
             </select>
             <button class="btn btn-light" type="submit">Filter</button>
