@@ -18,6 +18,7 @@ public class AdminDashboardViewModel
     public List<Booking> Bookings { get; set; } = [];
     public List<Team> Teams { get; set; } = [];
     public List<Payment> Payments { get; set; } = [];
+    public List<Order> Orders { get; set; } = [];
     public List<AppRole> Roles { get; set; } = [];
     public List<ActivityLog> ActivityLogs { get; set; } = [];
     public List<ChartPoint> BookingStatusChart { get; set; } = [];
@@ -76,6 +77,11 @@ public class FieldUpsertViewModel
 
     public IFormFile? ImageFile { get; set; }
 
+    public List<IFormFile> GalleryFiles { get; set; } = [];
+
+    [MaxLength(2000)]
+    public string AdditionalImageUrls { get; set; } = string.Empty;
+
     [MaxLength(40)]
     public string PricingTier { get; set; } = "Standard";
 
@@ -95,4 +101,19 @@ public class FieldUpsertViewModel
     public int ClosingHour { get; set; } = 23;
 
     public bool IsActive { get; set; } = true;
+
+    public DateTime BlockedDate { get; set; } = DateTime.Today;
+
+    [Range(0, 23)]
+    public int BlockStartHour { get; set; } = 18;
+
+    [Range(1, 24)]
+    public int BlockEndHour { get; set; } = 19;
+
+    [MaxLength(200)]
+    public string BlockReason { get; set; } = "Maintenance";
+
+    public List<FieldImage> ExistingImages { get; set; } = [];
+
+    public List<FieldAvailability> BlockedSlots { get; set; } = [];
 }

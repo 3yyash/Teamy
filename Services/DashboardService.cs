@@ -23,8 +23,16 @@ public class DashboardService : IDashboardService
     public async Task<AdminDashboardViewModel> GetAdminDashboardAsync()
     {
         var payments = await _context.Payments.Include(p => p.Booking).ThenInclude(b => b.Field).ToListAsync();
-        var revenue = payments.Where(p => p.Status == PaymentStatuses.Paid).Sum(p => p.Amount);
+        var orderRevenue = await _context.Orders.Where(o => o.PaymentStatus == PaymentStatuses.Paid).SumAsync(o => o.TotalAmount);
+        var revenue = payments.Where(p => p.Status == PaymentStatuses.Paid).Sum(p => p.Amount) + orderRevenue;
         var bookings = await _context.Bookings.Include(b => b.User).Include(b => b.Field).Include(b => b.Payment).OrderByDescending(b => b.DateTime).Take(12).ToListAsync();
+        var orders = await _context.Orders
+            .Include(o => o.User)
+            .Include(o => o.Items)
+            .ThenInclude(i => i.Product)
+            .OrderByDescending(o => o.CreatedAt)
+            .Take(12)
+            .ToListAsync();
 
         return new AdminDashboardViewModel
         {
@@ -41,6 +49,7 @@ public class DashboardService : IDashboardService
             Bookings = bookings,
             Teams = await _context.Teams.Include(t => t.Owner).Include(t => t.Members).ThenInclude(m => m.User).OrderBy(t => t.Name).ToListAsync(),
             Payments = payments.OrderByDescending(p => p.Id).Take(12).ToList(),
+            Orders = orders,
             Roles = await _context.AppRoles.OrderBy(r => r.Name).ToListAsync(),
             ActivityLogs = await _context.ActivityLogs.Include(l => l.User).OrderByDescending(l => l.CreatedAt).Take(12).ToListAsync(),
             BookingStatusChart = await _context.Bookings.GroupBy(b => b.Status).Select(g => new ChartPoint { Label = g.Key, Value = g.Count() }).ToListAsync(),

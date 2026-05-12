@@ -10,12 +10,14 @@ public class TeamController : Controller
     private readonly ITeamService _teamService;
     private readonly ICurrentUserService _currentUser;
     private readonly IActivityLogService _activityLogService;
+    private readonly IWebHostEnvironment _environment;
 
-    public TeamController(ITeamService teamService, ICurrentUserService currentUser, IActivityLogService activityLogService)
+    public TeamController(ITeamService teamService, ICurrentUserService currentUser, IActivityLogService activityLogService, IWebHostEnvironment environment)
     {
         _teamService = teamService;
         _currentUser = currentUser;
         _activityLogService = activityLogService;
+        _environment = environment;
     }
 
     public async Task<IActionResult> Index()
@@ -67,10 +69,11 @@ public class TeamController : Controller
             return View(model);
         }
 
-        await _teamService.CreateTeamAsync(
+        var logoUrl = await ResolveLogoUrlAsync(model);
+        var team = await _teamService.CreateTeamAsync(
             model.Name,
             _currentUser.UserId.Value,
-            model.LogoUrl,
+            logoUrl,
             model.Description,
             model.MaxPlayers,
             model.City,
@@ -78,7 +81,7 @@ public class TeamController : Controller
             model.SportType);
         await _activityLogService.LogAsync(_currentUser.UserId, "Teams", "Created team", model.Name);
         TempData["Toast"] = "Team created successfully.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Details), new { id = team.Id });
     }
 
     [HttpGet]
@@ -95,9 +98,10 @@ public class TeamController : Controller
             return NotFound();
         }
 
-        if (team.OwnerId != _currentUser.UserId)
+        if (team.OwnerId != _currentUser.UserId && !_currentUser.IsInRole(UserRoles.Admin))
         {
-            return Forbid();
+            TempData["Toast"] = "Only the team captain can edit this team.";
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         return View(new CreateTeamViewModel
@@ -126,7 +130,9 @@ public class TeamController : Controller
             return View(model);
         }
 
-        await _teamService.UpdateTeamAsync(id, _currentUser.UserId.Value, model.Name, model.LogoUrl, model.Description, model.MaxPlayers, model.City, model.SkillLevel, model.SportType);
+        var logoUrl = await ResolveLogoUrlAsync(model);
+        var editUserId = _currentUser.IsInRole(UserRoles.Admin) ? 0 : _currentUser.UserId.Value;
+        await _teamService.UpdateTeamAsync(id, editUserId, model.Name, logoUrl, model.Description, model.MaxPlayers, model.City, model.SkillLevel, model.SportType);
         await _activityLogService.LogAsync(_currentUser.UserId, "Teams", "Updated team", model.Name);
         TempData["Toast"] = "Team updated successfully.";
         return RedirectToAction(nameof(Details), new { id });
@@ -183,5 +189,24 @@ public class TeamController : Controller
         await _activityLogService.LogAsync(_currentUser.UserId, "Teams", "Invited member", model.Email);
         TempData["Toast"] = "Invitation saved. Existing users are added automatically.";
         return RedirectToAction(nameof(Details), new { id = model.TeamId });
+    }
+
+    private async Task<string> ResolveLogoUrlAsync(CreateTeamViewModel model)
+    {
+        if (model.LogoFile is null || model.LogoFile.Length == 0)
+        {
+            return string.IsNullOrWhiteSpace(model.LogoUrl) ? "/images/logo.png" : model.LogoUrl;
+        }
+
+        var uploads = Path.Combine(_environment.WebRootPath, "uploads", "teams");
+        Directory.CreateDirectory(uploads);
+        var extension = Path.GetExtension(model.LogoFile.FileName);
+        var fileName = $"{Guid.NewGuid():N}{extension}";
+        var filePath = Path.Combine(uploads, fileName);
+
+        await using var stream = System.IO.File.Create(filePath);
+        await model.LogoFile.CopyToAsync(stream);
+
+        return $"/uploads/teams/{fileName}";
     }
 }

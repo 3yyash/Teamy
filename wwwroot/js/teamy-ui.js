@@ -122,6 +122,20 @@
     });
   });
 
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = button.closest(".floating-field")?.querySelector("input");
+      if (!input) {
+        return;
+      }
+
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.textContent = show ? "Hide" : "Show";
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+  });
+
   const loginForm = document.querySelector("[data-ajax-login='true']");
   if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {

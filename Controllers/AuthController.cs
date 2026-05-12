@@ -42,7 +42,11 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Login()
     {
-        return View(new LoginViewModel());
+        return View(new LoginViewModel
+        {
+            Email = Request.Cookies["TeamyRememberEmail"] ?? string.Empty,
+            RememberMe = Request.Cookies.ContainsKey("TeamyRememberEmail")
+        });
     }
 
     [HttpPost]
@@ -61,7 +65,7 @@ public class AuthController : Controller
             return View(model);
         }
 
-        SignIn(user.Id, user.Name, user.Role);
+        SignIn(user.Id, user.Name, user.Role, model.RememberMe, user.Email);
         return RedirectToAction("Index", "Home");
     }
 
@@ -80,8 +84,15 @@ public class AuthController : Controller
             return Json(new { succeeded = false, error = "Invalid email or password." });
         }
 
-        SignIn(user.Id, user.Name, user.Role);
+        SignIn(user.Id, user.Name, user.Role, model.RememberMe, user.Email);
         return Json(new { succeeded = true, redirectUrl = Url.Action("Index", "Home") });
+    }
+
+    [HttpGet]
+    public IActionResult GoogleLogin()
+    {
+        TempData["Toast"] = "Google Sign-In is ready for OAuth configuration. Add Google ClientId and ClientSecret to enable it.";
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpPost]
@@ -93,10 +104,24 @@ public class AuthController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    private void SignIn(int userId, string name, string role)
+    private void SignIn(int userId, string name, string role, bool rememberMe = false, string? email = null)
     {
         HttpContext.Session.SetInt32("UserId", userId);
         HttpContext.Session.SetString("UserName", name);
         HttpContext.Session.SetString("UserRole", role);
+
+        if (rememberMe && !string.IsNullOrWhiteSpace(email))
+        {
+            Response.Cookies.Append("TeamyRememberEmail", email, new CookieOptions
+            {
+                Expires = DateTimeOffset.Now.AddDays(30),
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax
+            });
+        }
+        else
+        {
+            Response.Cookies.Delete("TeamyRememberEmail");
+        }
     }
 }

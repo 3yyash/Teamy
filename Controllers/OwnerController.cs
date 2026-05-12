@@ -57,9 +57,9 @@ public class OwnerController : Controller
         }
 
         var model = await _managementService.GetFieldEditAsync(id);
-        if (model is not null && !await _managementService.FieldBelongsToOwnerAsync(id, _currentUser.UserId!.Value))
+        if (model is not null && !_currentUser.IsInRole(UserRoles.Admin) && !await _managementService.FieldBelongsToOwnerAsync(id, _currentUser.UserId!.Value))
         {
-            return Forbid();
+            return RedirectToAction(nameof(Index));
         }
 
         return model is null ? NotFound() : View(model);
@@ -76,7 +76,7 @@ public class OwnerController : Controller
 
         if (model.Id != 0 && !await _managementService.FieldBelongsToOwnerAsync(model.Id, _currentUser.UserId!.Value))
         {
-            return Forbid();
+            return RedirectToAction(nameof(Index));
         }
 
         if (!ModelState.IsValid)
@@ -101,13 +101,71 @@ public class OwnerController : Controller
 
         if (!await _managementService.BookingBelongsToOwnerAsync(id, _currentUser.UserId!.Value))
         {
-            return Forbid();
+            return RedirectToAction(nameof(Index));
         }
 
         await _managementService.UpdateBookingStatusAsync(id, status);
         await _activityLogService.LogAsync(_currentUser.UserId, "Owner", "Updated booking", $"Booking #{id} => {status}");
         TempData["Toast"] = "Booking request updated.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BlockSlot(FieldUpsertViewModel model)
+    {
+        if (!IsOwner())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!_currentUser.IsInRole(UserRoles.Admin) && !await _managementService.FieldBelongsToOwnerAsync(model.Id, _currentUser.UserId!.Value))
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
+        await _managementService.AddBlockedSlotAsync(model.Id, model.BlockedDate, model.BlockStartHour, model.BlockEndHour, model.BlockReason);
+        await _activityLogService.LogAsync(_currentUser.UserId, "Owner", "Blocked field slot", $"Field #{model.Id}");
+        TempData["Toast"] = "Unavailable slot added.";
+        return RedirectToAction(nameof(EditField), new { id = model.Id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteBlockedSlot(int id, int fieldId)
+    {
+        if (!IsOwner())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!_currentUser.IsInRole(UserRoles.Admin) && !await _managementService.BlockedSlotBelongsToOwnerAsync(id, _currentUser.UserId!.Value))
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
+        await _managementService.DeleteBlockedSlotAsync(id);
+        TempData["Toast"] = "Unavailable slot removed.";
+        return RedirectToAction(nameof(EditField), new { id = fieldId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteFieldImage(int id, int fieldId)
+    {
+        if (!IsOwner())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!_currentUser.IsInRole(UserRoles.Admin) && !await _managementService.FieldImageBelongsToOwnerAsync(id, _currentUser.UserId!.Value))
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
+        await _managementService.DeleteFieldImageAsync(id);
+        TempData["Toast"] = "Image removed.";
+        return RedirectToAction(nameof(EditField), new { id = fieldId });
     }
 
     private bool IsOwner()

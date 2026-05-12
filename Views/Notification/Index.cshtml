@@ -1,0 +1,38 @@
+@model List<ActivityLog>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<section class="teamy-section dashboard-page">
+    <div class="container dashboard-shell">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Activity center</span>
+                <h2>Notifications</h2>
+            </div>
+        </div>
+
+        <div class="teamy-card dashboard-card">
+            <div class="dashboard-card-head">
+                <h3>Recent activity</h3>
+                <span class="pill">@Model.Count alerts</span>
+            </div>
+            @if (!Model.Any())
+            {
+                <div class="empty-state p-0 text-left">No notifications yet.</div>
+            }
+            else
+            {
+                <div class="activity-feed">
+                    @foreach (var log in Model)
+                    {
+                        <div>
+                            <strong>@log.Action</strong>
+                            <span>@log.Area - @log.Details - @log.CreatedAt.ToString("MMM d, h:mm tt")</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

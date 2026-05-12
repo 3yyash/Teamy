@@ -6,13 +6,14 @@
 <section class="teamy-section">
     <div class="container">
         <div class="booking-layout">
-            <form asp-action="Create" method="post" class="teamy-card form-card auth-panel">
+            <form asp-action="Create" method="post" enctype="multipart/form-data" class="teamy-card form-card auth-panel">
                 <span class="eyebrow">Build a squad</span>
                 <h2>Create a team</h2>
                 <p class="form-intro">Set up a complete team profile, link it to your account as captain, and start inviting players.</p>
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="form-group"><label asp-for="Name"></label><input asp-for="Name" class="form-control"><span asp-validation-for="Name" class="text-danger"></span></div>
                 <div class="form-group"><label asp-for="LogoUrl"></label><input asp-for="LogoUrl" class="form-control" placeholder="/images/logo_1.png"><span asp-validation-for="LogoUrl" class="text-danger"></span></div>
+                <div class="form-group"><label asp-for="LogoFile">Upload logo</label><input asp-for="LogoFile" class="form-control"></div>
                 <div class="form-group"><label asp-for="Description"></label><textarea asp-for="Description" class="form-control" rows="4"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
                 <div class="form-row">
                     <div class="form-group col-md-6"><label asp-for="MaxPlayers"></label><input asp-for="MaxPlayers" class="form-control"><span asp-validation-for="MaxPlayers" class="text-danger"></span></div>

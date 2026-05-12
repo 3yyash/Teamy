@@ -1,6 +1,8 @@
 @model Product
 @{
     ViewData["Title"] = Model.Name;
+    var relatedProducts = ViewBag.RelatedProducts as List<Product> ?? [];
+    var reviewModel = ViewBag.Review as ProductReviewViewModel ?? new ProductReviewViewModel { ProductId = Model.Id };
 }
 
 <section class="teamy-section">
@@ -21,6 +23,26 @@
         </div>
         <div class="teamy-card dashboard-card mt-4">
             <div class="dashboard-card-head"><h3>Reviews</h3><span class="pill">@Model.Reviews.Count reviews</span></div>
+            <form asp-action="Review" method="post" class="mb-4">
+                <input type="hidden" name="ProductId" value="@reviewModel.ProductId">
+                <div class="form-row">
+                    <div class="form-group col-md-3">
+                        <label>Rating</label>
+                        <select name="Rating" class="form-control">
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Great</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-9">
+                        <label>Review</label>
+                        <input name="Comment" class="form-control" maxlength="500" placeholder="Share how it performed on the pitch">
+                    </div>
+                </div>
+                <button class="btn btn-light" type="submit">Submit review</button>
+            </form>
             @if (!Model.Reviews.Any())
             {
                 <div class="empty-state p-0 text-left">No reviews yet.</div>
@@ -35,5 +57,25 @@
                 </div>
             }
         </div>
+        @if (relatedProducts.Any())
+        {
+            <div class="teamy-card dashboard-card mt-4">
+                <div class="dashboard-card-head"><h3>Related products</h3><span class="pill">@Model.ProductCategory.Name</span></div>
+                <div class="row">
+                    @foreach (var product in relatedProducts)
+                    {
+                        <div class="col-md-3 mb-3">
+                            <a asp-action="Details" asp-route-id="@product.Id" class="playground-card store-card d-block">
+                                <div class="playground-media" style="background-image:url('@product.ImageUrl')"></div>
+                                <div class="playground-body">
+                                    <h3>@product.Name</h3>
+                                    <span class="price">@product.Price.ToString("N0") EGP</span>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
     </div>
 </section>

@@ -1,0 +1,80 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+
+<section class="teamy-section dashboard-page">
+    <div class="container dashboard-shell">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Store order</span>
+                <h2>Order #@Model.Id</h2>
+            </div>
+            <a asp-action="Index" class="btn btn-light">Back to dashboard</a>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Customer</h3>
+                    <span class="status-badge status-@Model.PaymentStatus.ToLowerInvariant()">@Model.Status / @Model.PaymentStatus</span>
+                </div>
+                <p><strong>@Model.CustomerName</strong></p>
+                <p>@Model.User.Email</p>
+                <p>@Model.Phone</p>
+                <p>@Model.Address</p>
+                <form asp-action="OrderStatus" method="post" class="mt-4">
+                    <input type="hidden" name="id" value="@Model.Id">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Order status</label>
+                            <select name="status" class="form-control">
+                                <option selected="@(Model.Status == "Confirmed" ? "selected" : null)">Confirmed</option>
+                                <option selected="@(Model.Status == "Processing" ? "selected" : null)">Processing</option>
+                                <option selected="@(Model.Status == "Shipped" ? "selected" : null)">Shipped</option>
+                                <option selected="@(Model.Status == "Delivered" ? "selected" : null)">Delivered</option>
+                                <option selected="@(Model.Status == "Cancelled" ? "selected" : null)">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Payment status</label>
+                            <select name="paymentStatus" class="form-control">
+                                <option selected="@(Model.PaymentStatus == PaymentStatuses.Paid ? "selected" : null)">@PaymentStatuses.Paid</option>
+                                <option selected="@(Model.PaymentStatus == PaymentStatuses.Pending ? "selected" : null)">@PaymentStatuses.Pending</option>
+                                <option selected="@(Model.PaymentStatus == PaymentStatuses.Failed ? "selected" : null)">@PaymentStatuses.Failed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">Update order</button>
+                </form>
+            </div>
+
+            <div class="teamy-card dashboard-card">
+                <div class="dashboard-card-head">
+                    <h3>Items</h3>
+                    <span class="pill">@Model.Items.Sum(item => item.Quantity) units</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table teamy-table mb-0">
+                        <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td><strong>@item.Product.Name</strong><span>@item.Product.ProductCategory?.Name</span></td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToString("N0") EGP</td>
+                                <td>@((item.UnitPrice * item.Quantity).ToString("N0")) EGP</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="dashboard-card-head mt-4">
+                    <h3>Total</h3>
+                    <span class="price">@Model.TotalAmount.ToString("N0") EGP</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

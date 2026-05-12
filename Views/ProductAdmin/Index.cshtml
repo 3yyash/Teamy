@@ -1,0 +1,55 @@
+@model StoreIndexViewModel
+@{
+    ViewData["Title"] = "Product Management";
+}
+
+<section class="teamy-section dashboard-page">
+    <div class="container-fluid dashboard-shell">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Store admin</span>
+                <h2>Products and inventory</h2>
+            </div>
+            <a asp-action="Create" class="btn btn-primary">Add product</a>
+        </div>
+
+        <form method="get" class="teamy-card filter-panel mb-4">
+            <input name="search" value="@Model.Search" class="form-control" placeholder="Search products">
+            <select name="categoryId" class="form-control">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">@category.Name</option>
+                }
+            </select>
+            <button class="btn btn-light" type="submit">Filter</button>
+        </form>
+
+        <div class="teamy-card dashboard-card">
+            <div class="dashboard-card-head">
+                <h3>Inventory</h3>
+                <span class="pill">@Model.Products.Count products</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table teamy-table mb-0">
+                    <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td><strong>@product.Name</strong><span>@product.Description</span></td>
+                            <td>@product.ProductCategory.Name</td>
+                            <td>@product.Price.ToString("N0") EGP</td>
+                            <td>@product.StockQuantity</td>
+                            <td class="table-actions">
+                                <a asp-controller="Store" asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-light">View</a>
+                                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-light">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

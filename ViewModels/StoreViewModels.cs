@@ -66,3 +66,14 @@ public class ProductUpsertViewModel
     public bool IsActive { get; set; } = true;
     public List<ProductCategory> Categories { get; set; } = [];
 }
+
+public class ProductReviewViewModel
+{
+    public int ProductId { get; set; }
+
+    [Range(1, 5)]
+    public int Rating { get; set; } = 5;
+
+    [Required, MaxLength(500)]
+    public string Comment { get; set; } = string.Empty;
+}

@@ -10,6 +10,7 @@ public interface IStoreService
 {
     Task<StoreIndexViewModel> GetStoreAsync(string? search, int? categoryId);
     Task<Product?> GetProductAsync(int id);
+    Task<List<Product>> GetRelatedProductsAsync(int productId, int count = 4);
     Task<ProductUpsertViewModel> GetProductEditorAsync(int? id);
     Task SaveProductAsync(ProductUpsertViewModel model);
     Task<CartViewModel> GetCartAsync(ISession session);
@@ -17,6 +18,7 @@ public interface IStoreService
     void UpdateCart(ISession session, int productId, int quantity);
     void RemoveFromCart(ISession session, int productId);
     Task<Order> CheckoutAsync(ISession session, int userId, CheckoutViewModel model);
+    Task AddReviewAsync(int productId, int userId, int rating, string comment);
 }
 
 public class StoreService : IStoreService
@@ -53,6 +55,23 @@ public class StoreService : IStoreService
     public Task<Product?> GetProductAsync(int id)
     {
         return _context.Products.Include(p => p.ProductCategory).Include(p => p.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(p => p.Id == id);
+    }
+
+    public async Task<List<Product>> GetRelatedProductsAsync(int productId, int count = 4)
+    {
+        var product = await _context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == productId);
+        if (product is null)
+        {
+            return [];
+        }
+
+        return await _context.Products
+            .Include(p => p.ProductCategory)
+            .Where(p => p.Id != productId && p.IsActive && p.ProductCategoryId == product.ProductCategoryId)
+            .OrderByDescending(p => p.Rating)
+            .ThenBy(p => p.Price)
+            .Take(count)
+            .ToListAsync();
     }
 
     public async Task<ProductUpsertViewModel> GetProductEditorAsync(int? id)
@@ -175,6 +194,35 @@ public class StoreService : IStoreService
         await _context.SaveChangesAsync();
         session.Remove(CartKey);
         return order;
+    }
+
+    public async Task AddReviewAsync(int productId, int userId, int rating, string comment)
+    {
+        if (!await _context.Products.AnyAsync(p => p.Id == productId && p.IsActive))
+        {
+            throw new InvalidOperationException("Product not found.");
+        }
+
+        var review = await _context.ProductReviews.FirstOrDefaultAsync(r => r.ProductId == productId && r.UserId == userId);
+        if (review is null)
+        {
+            review = new ProductReview { ProductId = productId, UserId = userId };
+            _context.ProductReviews.Add(review);
+        }
+
+        review.Rating = rating;
+        review.Comment = comment;
+        review.CreatedAt = DateTime.Now;
+
+        var ratings = await _context.ProductReviews.Where(r => r.ProductId == productId && r.Id != review.Id).Select(r => r.Rating).ToListAsync();
+        ratings.Add(rating);
+        var product = await _context.Products.FindAsync(productId);
+        if (product is not null)
+        {
+            product.Rating = Math.Round((decimal)ratings.Average(), 1);
+        }
+
+        await _context.SaveChangesAsync();
     }
 
     private static Dictionary<int, int> ReadCart(ISession session)

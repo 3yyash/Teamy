@@ -2991,6 +2991,26 @@ select option {
   padding: 22px;
 }
 
+.password-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--teamy-green);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-remember {
+  margin-top: -8px;
+}
+
+.google-auth {
+  margin-top: 12px;
+}
+
 @media (max-width: 1199.98px) {
   .dashboard-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));

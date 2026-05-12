@@ -82,7 +82,7 @@ public class TeamService : ITeamService
 
     public async Task UpdateTeamAsync(int teamId, int userId, string name, string logoUrl, string description, int maxPlayers, string city, string skillLevel, string sportType)
     {
-        var team = await _context.Teams.FirstOrDefaultAsync(t => t.Id == teamId && t.OwnerId == userId)
+        var team = await _context.Teams.FirstOrDefaultAsync(t => t.Id == teamId && (userId == 0 || t.OwnerId == userId))
             ?? throw new InvalidOperationException("Only the captain can edit this team.");
 
         team.Name = name;

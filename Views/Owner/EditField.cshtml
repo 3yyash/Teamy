@@ -28,9 +28,80 @@
             </div>
             <div class="form-group"><label asp-for="ImageUrl"></label><input asp-for="ImageUrl" class="form-control" placeholder="/images/bg_1.jpg"></div>
             <div class="form-group"><label asp-for="ImageFile">Upload image</label><input asp-for="ImageFile" class="form-control"></div>
+            <div class="form-group">
+                <label asp-for="AdditionalImageUrls">Gallery image URLs</label>
+                <textarea asp-for="AdditionalImageUrls" class="form-control" rows="4" placeholder="Paste one image URL per line"></textarea>
+                <small class="form-text text-muted">These images appear as the playground gallery and can be mixed with uploads.</small>
+            </div>
+            <div class="form-group"><label asp-for="GalleryFiles">Upload gallery images</label><input asp-for="GalleryFiles" class="form-control" multiple></div>
             <label class="teamy-check"><input asp-for="IsActive"> Active and visible</label>
             <button class="btn btn-primary btn-block" type="submit">Save field</button>
         </form>
+
+        @if (Model.Id != 0)
+        {
+            <div class="dashboard-grid mt-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="dashboard-card-head">
+                        <h3>Gallery</h3>
+                        <span class="pill">@Model.ExistingImages.Count images</span>
+                    </div>
+                    @if (!Model.ExistingImages.Any())
+                    {
+                        <div class="empty-state p-0 text-left">No extra images yet.</div>
+                    }
+                    else
+                    {
+                        <div class="row">
+                            @foreach (var image in Model.ExistingImages)
+                            {
+                                <div class="col-md-4 mb-3">
+                                    <div class="playground-card">
+                                        <div class="playground-media" style="background-image:url('@image.ImageUrl')"></div>
+                                        <form asp-controller="Owner" asp-action="DeleteFieldImage" method="post" class="mt-2">
+                                            <input type="hidden" name="id" value="@image.Id">
+                                            <input type="hidden" name="fieldId" value="@Model.Id">
+                                            <button class="btn btn-sm btn-danger btn-block" type="submit">Remove</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="teamy-card dashboard-card">
+                    <div class="dashboard-card-head">
+                        <h3>Availability calendar</h3>
+                        <span class="pill">@Model.BlockedSlots.Count blocked</span>
+                    </div>
+                    <form asp-controller="Owner" asp-action="BlockSlot" method="post" class="mb-4">
+                        <input asp-for="Id" type="hidden">
+                        <div class="form-row">
+                            <div class="form-group col-md-6"><label asp-for="BlockedDate"></label><input asp-for="BlockedDate" type="date" class="form-control"></div>
+                            <div class="form-group col-md-3"><label asp-for="BlockStartHour"></label><input asp-for="BlockStartHour" class="form-control"></div>
+                            <div class="form-group col-md-3"><label asp-for="BlockEndHour"></label><input asp-for="BlockEndHour" class="form-control"></div>
+                        </div>
+                        <div class="form-group"><label asp-for="BlockReason"></label><input asp-for="BlockReason" class="form-control"></div>
+                        <button class="btn btn-primary btn-block" type="submit">Block time slot</button>
+                    </form>
+                    <div class="activity-feed">
+                        @foreach (var slot in Model.BlockedSlots)
+                        {
+                            <div>
+                                <strong>@slot.Date.ToString("MMM d") - @slot.StartHour:00-@slot.EndHour:00</strong>
+                                <span>@slot.Reason</span>
+                                <form asp-controller="Owner" asp-action="DeleteBlockedSlot" method="post" class="mt-2">
+                                    <input type="hidden" name="id" value="@slot.Id">
+                                    <input type="hidden" name="fieldId" value="@Model.Id">
+                                    <button class="btn btn-sm btn-light" type="submit">Open slot</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 </section>
 

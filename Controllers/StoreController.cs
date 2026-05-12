@@ -24,7 +24,29 @@ public class StoreController : Controller
     public async Task<IActionResult> Details(int id)
     {
         var product = await _storeService.GetProductAsync(id);
+        ViewBag.RelatedProducts = await _storeService.GetRelatedProductsAsync(id);
+        ViewBag.Review = new ProductReviewViewModel { ProductId = id };
         return product is null ? NotFound() : View(product);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Review(ProductReviewViewModel model)
+    {
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId is null)
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["Toast"] = "Add a rating and a short review.";
+            return RedirectToAction(nameof(Details), new { id = model.ProductId });
+        }
+
+        await _storeService.AddReviewAsync(model.ProductId, _currentUser.UserId.Value, model.Rating, model.Comment);
+        TempData["Toast"] = "Thanks for reviewing this product.";
+        return RedirectToAction(nameof(Details), new { id = model.ProductId });
     }
 
     [HttpPost]

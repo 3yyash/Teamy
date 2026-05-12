@@ -148,6 +148,21 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteTeam(int id)
+    {
+        if (!IsAdmin())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        await _managementService.DeleteTeamAsync(id);
+        await _activityLogService.LogAsync(_currentUser.UserId, "Admin", "Deleted team", $"Team #{id}");
+        TempData["Toast"] = "Team deleted.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> BookingStatus(int id, string status)
     {
         if (!IsAdmin())
@@ -159,6 +174,33 @@ public class AdminController : Controller
         await _activityLogService.LogAsync(_currentUser.UserId, "Admin", "Updated booking", $"Booking #{id} => {status}");
         TempData["Toast"] = "Booking status updated.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> OrderDetails(int id)
+    {
+        if (!IsAdmin())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        var order = await _managementService.GetOrderAsync(id);
+        return order is null ? NotFound() : View(order);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> OrderStatus(int id, string status, string paymentStatus)
+    {
+        if (!IsAdmin())
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        await _managementService.UpdateOrderStatusAsync(id, status, paymentStatus);
+        await _activityLogService.LogAsync(_currentUser.UserId, "Admin", "Updated store order", $"Order #{id} => {status}");
+        TempData["Toast"] = "Order status updated.";
+        return RedirectToAction(nameof(OrderDetails), new { id });
     }
 
     private bool IsAdmin()

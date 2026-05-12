@@ -16,6 +16,16 @@ public class ProductAdminController : Controller
         _currentUser = currentUser;
     }
 
+    public async Task<IActionResult> Index(string? search, int? categoryId)
+    {
+        if (!_currentUser.IsInRole(UserRoles.Admin))
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        return View(await _storeService.GetStoreAsync(search, categoryId));
+    }
+
     public async Task<IActionResult> Create()
     {
         if (!_currentUser.IsInRole(UserRoles.Admin))
@@ -53,6 +63,6 @@ public class ProductAdminController : Controller
 
         await _storeService.SaveProductAsync(model);
         TempData["Toast"] = "Product saved.";
-        return RedirectToAction("Index", "Store");
+        return RedirectToAction(nameof(Index));
     }
 }
