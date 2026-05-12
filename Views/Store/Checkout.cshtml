@@ -1,0 +1,29 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="booking-layout">
+            <form asp-action="Checkout" method="post" class="teamy-card form-card auth-panel">
+                <span class="eyebrow">Order details</span><h2>Checkout</h2>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group"><label asp-for="CustomerName"></label><input asp-for="CustomerName" class="form-control"></div>
+                <div class="form-group"><label asp-for="Phone"></label><input asp-for="Phone" class="form-control"></div>
+                <div class="form-group"><label asp-for="Address"></label><textarea asp-for="Address" class="form-control" rows="4"></textarea></div>
+                <button class="btn btn-primary btn-block">Confirm order</button>
+            </form>
+            <div class="teamy-card dashboard-card">
+                <h3>Order summary</h3>
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <div class="stack-item compact"><div><strong>@item.Name</strong><span>@item.Quantity x @item.Price.ToString("N0") EGP</span></div><span>@item.Total.ToString("N0") EGP</span></div>
+                }
+                <div class="price">@Model.Cart.Total.ToString("N0") EGP</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

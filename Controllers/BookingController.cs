@@ -8,12 +8,14 @@ public class BookingController : Controller
 {
     private readonly IBookingService _bookingService;
     private readonly IFieldService _fieldService;
+    private readonly ITeamService _teamService;
     private readonly ICurrentUserService _currentUser;
 
-    public BookingController(IBookingService bookingService, IFieldService fieldService, ICurrentUserService currentUser)
+    public BookingController(IBookingService bookingService, IFieldService fieldService, ITeamService teamService, ICurrentUserService currentUser)
     {
         _bookingService = bookingService;
         _fieldService = fieldService;
+        _teamService = teamService;
         _currentUser = currentUser;
     }
 
@@ -38,7 +40,8 @@ public class BookingController : Controller
         return View(new CreateBookingViewModel
         {
             FieldId = fieldId ?? 0,
-            Fields = await _fieldService.GetFieldsAsync()
+            Fields = await _fieldService.GetFieldsAsync(),
+            Teams = _currentUser.UserId.HasValue ? await _teamService.GetUserTeamsAsync(_currentUser.UserId.Value) : []
         });
     }
 
@@ -53,15 +56,15 @@ public class BookingController : Controller
 
         if (!ModelState.IsValid)
         {
-            model.Fields = await _fieldService.GetFieldsAsync();
+            await PopulateBookingLookupsAsync(model);
             return View(model);
         }
 
-        var result = await _bookingService.CreateBookingAsync(_currentUser.UserId.Value, model.FieldId, model.DateTime);
+        var result = await _bookingService.CreateBookingAsync(_currentUser.UserId.Value, model.FieldId, model.DateTime, model.TeamId);
         if (!result.Succeeded || result.Booking is null)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Booking could not be created.");
-            model.Fields = await _fieldService.GetFieldsAsync();
+            await PopulateBookingLookupsAsync(model);
             return View(model);
         }
 
@@ -73,5 +76,11 @@ public class BookingController : Controller
     public async Task<IActionResult> Availability(int fieldId, DateTime dateTime)
     {
         return Json(new { available = await _bookingService.IsAvailableAsync(fieldId, dateTime) });
+    }
+
+    private async Task PopulateBookingLookupsAsync(CreateBookingViewModel model)
+    {
+        model.Fields = await _fieldService.GetFieldsAsync();
+        model.Teams = _currentUser.UserId.HasValue ? await _teamService.GetUserTeamsAsync(_currentUser.UserId.Value) : [];
     }
 }

@@ -1,0 +1,39 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="playground-detail-hero" style="background-image:url('@Model.ImageUrl')">
+            <div class="playground-detail-glass">
+                <span class="tier-badge">@Model.ProductCategory.Name</span>
+                <h2>@Model.Name</h2>
+                <p>@Model.Description</p>
+                <div class="rating-row"><span class="rating-chip">★ @Model.Rating.ToString("0.0")</span><span>@Model.StockQuantity in stock</span></div>
+                <div class="price text-white">@Model.Price.ToString("N0") EGP</div>
+                <form asp-action="AddToCart" method="post" class="card-actions">
+                    <input type="hidden" name="productId" value="@Model.Id">
+                    <input name="quantity" type="number" value="1" min="1" class="form-control" style="max-width:110px">
+                    <button class="btn btn-primary" type="submit">Add to cart</button>
+                </form>
+            </div>
+        </div>
+        <div class="teamy-card dashboard-card mt-4">
+            <div class="dashboard-card-head"><h3>Reviews</h3><span class="pill">@Model.Reviews.Count reviews</span></div>
+            @if (!Model.Reviews.Any())
+            {
+                <div class="empty-state p-0 text-left">No reviews yet.</div>
+            }
+            else
+            {
+                <div class="activity-feed">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <div><strong>★ @review.Rating - @review.User.Name</strong><span>@review.Comment</span></div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -14,6 +14,7 @@ public interface ITeamService
     Task UpdateTeamAsync(int teamId, int userId, string name, string logoUrl, string description, int maxPlayers, string city, string skillLevel, string sportType);
     Task<bool> LeaveTeamAsync(int teamId, int userId);
     Task InviteMemberAsync(int teamId, int invitedByUserId, string email);
+    Task<List<Team>> GetUserTeamsAsync(int userId);
     Task<bool> JoinTeamAsync(int teamId, int userId);
 }
 
@@ -147,5 +148,14 @@ public class TeamService : ITeamService
         }
 
         await _context.SaveChangesAsync();
+    }
+
+    public Task<List<Team>> GetUserTeamsAsync(int userId)
+    {
+        return _context.TeamMembers
+            .Where(member => member.UserId == userId)
+            .Select(member => member.Team)
+            .OrderBy(team => team.Name)
+            .ToListAsync();
     }
 }

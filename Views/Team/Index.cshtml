@@ -77,6 +77,7 @@
                             <form asp-action="Join" asp-route-id="@team.Id" method="post">
                                 <button type="submit" class="btn btn-primary btn-block">Join team</button>
                             </form>
+                            <a asp-action="Details" asp-route-id="@team.Id" class="btn btn-light btn-block mt-2">View details</a>
                         </article>
                     </div>
                 }

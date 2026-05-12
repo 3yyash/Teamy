@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="teamy-card detail-card text-center">
+            <span class="eyebrow">Order confirmed</span>
+            <h2>Invoice #@ViewBag.OrderId is ready</h2>
+            <p>Your sports store order was confirmed and payment was simulated successfully.</p>
+            <a asp-action="Index" class="btn btn-primary">Back to store</a>
+        </div>
+    </div>
+</section>

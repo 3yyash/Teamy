@@ -16,6 +16,7 @@ public static class DatabaseSeeder
         await SeedAdminAsync(context, passwordService, configuration);
         await SeedDemoDataAsync(context, passwordService);
         await EnrichDemoDataAsync(context);
+        await SeedStoreAsync(context);
     }
 
     private static async Task SeedRolesAsync(TeamyDbContext context)
@@ -199,6 +200,36 @@ public static class DatabaseSeeder
             team.SportType = "Football";
             team.LogoUrl = "/images/logo_1.png";
         }
+
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedStoreAsync(TeamyDbContext context)
+    {
+        if (await context.ProductCategories.AnyAsync())
+        {
+            return;
+        }
+
+        var categories = new[]
+        {
+            new ProductCategory { Name = "Footballs" },
+            new ProductCategory { Name = "Jerseys" },
+            new ProductCategory { Name = "Gloves" },
+            new ProductCategory { Name = "Shoes" },
+            new ProductCategory { Name = "Training" },
+            new ProductCategory { Name = "Accessories" }
+        };
+        context.ProductCategories.AddRange(categories);
+        await context.SaveChangesAsync();
+
+        context.Products.AddRange(
+            new Product { Name = "Adidas UCL League Ball", ProductCategoryId = categories[0].Id, Price = 1450, StockQuantity = 24, Rating = 4.8m, ImageUrl = "https://images.unsplash.com/photo-1614632537197-38a17061c2bd?auto=format&fit=crop&w=900&q=80", Description = "Match-quality football for weekly competitive games." },
+            new Product { Name = "Egypt Home Jersey", ProductCategoryId = categories[1].Id, Price = 1200, StockQuantity = 40, Rating = 4.7m, ImageUrl = "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80", Description = "Breathable red football jersey inspired by Egypt match nights." },
+            new Product { Name = "Pro Keeper Gloves", ProductCategoryId = categories[2].Id, Price = 950, StockQuantity = 18, Rating = 4.6m, ImageUrl = "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80", Description = "Grip-focused goalkeeper gloves for turf and grass." },
+            new Product { Name = "Speed Turf Shoes", ProductCategoryId = categories[3].Id, Price = 2300, StockQuantity = 16, Rating = 4.8m, ImageUrl = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80", Description = "Lightweight football shoes for artificial turf." },
+            new Product { Name = "Agility Cone Set", ProductCategoryId = categories[4].Id, Price = 420, StockQuantity = 60, Rating = 4.5m, ImageUrl = "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80", Description = "Training cones for speed, passing, and footwork drills." },
+            new Product { Name = "Team Captain Armband", ProductCategoryId = categories[5].Id, Price = 180, StockQuantity = 100, Rating = 4.4m, ImageUrl = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80", Description = "Adjustable armband for captains and team leaders." });
 
         await context.SaveChangesAsync();
     }

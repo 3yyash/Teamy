@@ -23,6 +23,25 @@ public class TeamController : Controller
         return View(await _teamService.GetTeamsAsync());
     }
 
+    public async Task<IActionResult> Details(int id)
+    {
+        var team = await _teamService.GetTeamAsync(id);
+        if (team is null)
+        {
+            return NotFound();
+        }
+
+        var userId = _currentUser.UserId;
+        return View(new TeamDetailsViewModel
+        {
+            Team = team,
+            IsCaptain = userId == team.OwnerId,
+            IsMember = userId.HasValue && team.Members.Any(member => member.UserId == userId.Value),
+            BookingHistory = team.Bookings.OrderByDescending(booking => booking.DateTime).ToList(),
+            Invite = new TeamInviteViewModel { TeamId = team.Id }
+        });
+    }
+
     [HttpGet]
     public IActionResult Create()
     {
@@ -62,6 +81,57 @@ public class TeamController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId is null)
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        var team = await _teamService.GetTeamAsync(id);
+        if (team is null)
+        {
+            return NotFound();
+        }
+
+        if (team.OwnerId != _currentUser.UserId)
+        {
+            return Forbid();
+        }
+
+        return View(new CreateTeamViewModel
+        {
+            Name = team.Name,
+            LogoUrl = team.LogoUrl,
+            Description = team.Description,
+            MaxPlayers = team.MaxPlayers,
+            City = team.City,
+            SkillLevel = team.SkillLevel,
+            SportType = team.SportType
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, CreateTeamViewModel model)
+    {
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId is null)
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        await _teamService.UpdateTeamAsync(id, _currentUser.UserId.Value, model.Name, model.LogoUrl, model.Description, model.MaxPlayers, model.City, model.SkillLevel, model.SportType);
+        await _activityLogService.LogAsync(_currentUser.UserId, "Teams", "Updated team", model.Name);
+        TempData["Toast"] = "Team updated successfully.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Join(int id)
@@ -78,5 +148,40 @@ public class TeamController : Controller
         }
         TempData["Toast"] = joined ? "You joined the team." : "You are already in this team.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Leave(int id)
+    {
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId is null)
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        var left = await _teamService.LeaveTeamAsync(id, _currentUser.UserId.Value);
+        TempData["Toast"] = left ? "You left the team." : "Captain cannot leave their own team.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Invite(TeamInviteViewModel model)
+    {
+        if (!_currentUser.IsAuthenticated || _currentUser.UserId is null)
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["Toast"] = "Enter a valid email invitation.";
+            return RedirectToAction(nameof(Details), new { id = model.TeamId });
+        }
+
+        await _teamService.InviteMemberAsync(model.TeamId, _currentUser.UserId.Value, model.Email);
+        await _activityLogService.LogAsync(_currentUser.UserId, "Teams", "Invited member", model.Email);
+        TempData["Toast"] = "Invitation saved. Existing users are added automatically.";
+        return RedirectToAction(nameof(Details), new { id = model.TeamId });
     }
 }

@@ -1,0 +1,83 @@
+@model TeamDetailsViewModel
+@{
+    ViewData["Title"] = Model.Team.Name;
+    var total = Math.Max(1, Model.Team.Wins + Model.Team.Draws + Model.Team.Losses);
+}
+
+<section class="teamy-section">
+    <div class="container">
+        <div class="teamy-card dashboard-card">
+            <div class="dashboard-card-head">
+                <div>
+                    <span class="eyebrow">Team profile</span>
+                    <h2>@Model.Team.Name</h2>
+                    <p>@Model.Team.City • @Model.Team.SportType • @Model.Team.SkillLevel</p>
+                </div>
+                <div class="card-actions">
+                    @if (Model.IsCaptain)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Team.Id" class="btn btn-light">Edit team</a>
+                    }
+                    @if (Model.IsMember && !Model.IsCaptain)
+                    {
+                        <form asp-action="Leave" asp-route-id="@Model.Team.Id" method="post"><button class="btn btn-danger" type="submit">Leave team</button></form>
+                    }
+                    @if (!Model.IsMember)
+                    {
+                        <form asp-action="Join" asp-route-id="@Model.Team.Id" method="post"><button class="btn btn-primary" type="submit">Join team</button></form>
+                    }
+                </div>
+            </div>
+
+            <div class="team-meta-grid">
+                <span><strong>@Model.Team.Members.Count/@Model.Team.MaxPlayers</strong> players</span>
+                <span><strong>★ @Model.Team.Rating.ToString("0.0")</strong> rating</span>
+                <span><strong>@(Model.Team.Wins * 100 / total)%</strong> win rate</span>
+            </div>
+            <p class="activity-note">@Model.Team.Description</p>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-6 mb-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="dashboard-card-head"><h3>Members</h3><span class="pill">@Model.Team.Members.Count players</span></div>
+                    <div class="member-list">
+                        @foreach (var member in Model.Team.Members)
+                        {
+                            <span>@member.User.Name - @member.User.Role</span>
+                        }
+                    </div>
+                    @if (Model.IsCaptain)
+                    {
+                        <form asp-action="Invite" method="post" class="mt-3">
+                            <input asp-for="Invite.TeamId" type="hidden" name="TeamId">
+                            <div class="form-group"><label>Email invite</label><input asp-for="Invite.Email" name="Email" class="form-control"></div>
+                            <button class="btn btn-primary" type="submit">Invite member</button>
+                        </form>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="dashboard-card-head"><h3>Booking history</h3><span class="pill">@Model.BookingHistory.Count matches</span></div>
+                    @if (!Model.BookingHistory.Any())
+                    {
+                        <div class="empty-state p-0 text-left">No team bookings yet.</div>
+                    }
+                    else
+                    {
+                        <div class="stack-list">
+                            @foreach (var booking in Model.BookingHistory)
+                            {
+                                <div class="stack-item compact">
+                                    <div><strong>@booking.Field.Name</strong><span>@booking.DateTime.ToString("MMM d, h:mm tt")</span></div>
+                                    <span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
