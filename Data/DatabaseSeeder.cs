@@ -167,13 +167,16 @@ public static class DatabaseSeeder
             field.Rating = profile.Rating;
             field.ReviewsCount = profile.Reviews;
             field.Facilities = profile.Facilities;
+            field.OpeningHour = field.PricingTier == "Elite" ? 14 : 16;
+            field.ClosingHour = 24;
+            field.IsActive = true;
         }
 
-        var teamProfiles = new Dictionary<string, (string Level, decimal Rating, int Wins, int Draws, int Losses, string Activity)>
+        var teamProfiles = new Dictionary<string, (string Level, decimal Rating, int Wins, int Draws, int Losses, string Activity, string City, int MaxPlayers, string Description)>
         {
-            ["Cairo Rovers"] = ("Advanced", 4.8m, 18, 4, 3, "Won 3 of their last 4 matches in Nasr City."),
-            ["Alex United"] = ("Intermediate", 4.6m, 12, 6, 5, "Hosting Friday evening friendlies in Alexandria."),
-            ["Delta Stars"] = ("Casual", 4.4m, 9, 5, 7, "Recruiting two defenders for weekly Delta matches.")
+            ["Cairo Rovers"] = ("Advanced", 4.8m, 18, 4, 3, "Won 3 of their last 4 matches in Nasr City.", "Cairo", 14, "High-tempo Cairo squad focused on weekly competitive football."),
+            ["Alex United"] = ("Intermediate", 4.6m, 12, 6, 5, "Hosting Friday evening friendlies in Alexandria.", "Alexandria", 12, "Friendly coastal team with organized Friday match nights."),
+            ["Delta Stars"] = ("Casual", 4.4m, 9, 5, 7, "Recruiting two defenders for weekly Delta matches.", "Tanta", 16, "Community-first Delta squad open to new players.")
         };
 
         var teams = await context.Teams.ToListAsync();
@@ -190,6 +193,11 @@ public static class DatabaseSeeder
             team.Draws = profile.Draws;
             team.Losses = profile.Losses;
             team.RecentActivity = profile.Activity;
+            team.City = profile.City;
+            team.MaxPlayers = profile.MaxPlayers;
+            team.Description = profile.Description;
+            team.SportType = "Football";
+            team.LogoUrl = "/images/logo_1.png";
         }
 
         await context.SaveChangesAsync();

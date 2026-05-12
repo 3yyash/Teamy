@@ -49,6 +49,7 @@
                             </div>
                             <h3>@team.Name</h3>
                             <p>Captain: @team.Owner.Name</p>
+                            <p>@team.City • @team.SportType • Max @team.MaxPlayers players</p>
                             <div class="team-meta-grid">
                                 <span><strong>@team.Members.Count</strong> players</span>
                                 <span><strong>@team.SkillLevel</strong> level</span>
@@ -63,6 +64,10 @@
                                 <span>@team.Losses L</span>
                             </div>
                             <p class="activity-note">@team.RecentActivity</p>
+                            @if (!string.IsNullOrWhiteSpace(team.Description))
+                            {
+                                <p>@team.Description</p>
+                            }
                             <div class="member-list">
                                 @foreach (var member in team.Members.Take(4))
                                 {

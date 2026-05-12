@@ -21,6 +21,8 @@ public class User
     [Required, MaxLength(30)]
     public string Role { get; set; } = UserRoles.Player;
 
+    public bool IsSuspended { get; set; }
+
     public ICollection<Team> OwnedTeams { get; set; } = new List<Team>();
     public ICollection<TeamMember> TeamMemberships { get; set; } = new List<TeamMember>();
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();

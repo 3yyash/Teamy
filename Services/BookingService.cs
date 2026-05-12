@@ -11,7 +11,7 @@ public interface IBookingService
     Task<int> CountAsync();
     Task<Booking?> GetBookingAsync(int id);
     Task<bool> IsAvailableAsync(int fieldId, DateTime dateTime);
-    Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime);
+    Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime, int? teamId = null);
 }
 
 public class BookingService : IBookingService
@@ -65,7 +65,7 @@ public class BookingService : IBookingService
             booking.Status != BookingStatuses.Cancelled);
     }
 
-    public async Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime)
+    public async Task<(bool Succeeded, string? Error, Booking? Booking)> CreateBookingAsync(int userId, int fieldId, DateTime dateTime, int? teamId = null)
     {
         var field = await _context.Fields.FindAsync(fieldId);
         if (field is null)
@@ -87,6 +87,7 @@ public class BookingService : IBookingService
         {
             UserId = userId,
             FieldId = fieldId,
+            TeamId = teamId,
             DateTime = dateTime,
             Status = BookingStatuses.PendingPayment
         };

@@ -24,7 +24,7 @@ public class AuthService : IAuthService
     public async Task<User?> LoginAsync(string email, string password)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-        return user is not null && _passwordService.Verify(password, user.Password) ? user : null;
+        return user is not null && !user.IsSuspended && _passwordService.Verify(password, user.Password) ? user : null;
     }
 
     public async Task<(bool Succeeded, string? Error, User? User)> RegisterAsync(string name, string email, string password, string role, string phone = "")

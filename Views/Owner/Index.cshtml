@@ -1,0 +1,130 @@
+@model OwnerDashboardViewModel
+@{
+    ViewData["Title"] = "Owner Dashboard";
+}
+
+<section class="teamy-section dashboard-page">
+    <div class="container-fluid dashboard-shell">
+        <div class="section-bar">
+            <div>
+                <span class="eyebrow">Field owner studio</span>
+                <h2>Manage fields, bookings, and earnings</h2>
+            </div>
+            <a asp-action="CreateField" class="btn btn-primary">Add new field</a>
+        </div>
+
+        <div class="stats-grid dashboard-stats">
+            @foreach (var stat in Model.Stats)
+            {
+                <div class="stat-card">
+                    <span>@stat.Label</span>
+                    <strong>@stat.Value</strong>
+                    <small>@stat.Hint</small>
+                </div>
+            }
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-5 mb-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="section-mini">
+                        <span class="eyebrow">Peak times</span>
+                        <h3>Booking demand by hour</h3>
+                    </div>
+                    <div class="chart-bars">
+                        @foreach (var item in Model.PeakHours)
+                        {
+                            var max = Math.Max(1, Model.PeakHours.Max(x => x.Value));
+                            var width = item.Value * 100 / max;
+                            <div class="chart-row">
+                                <span>@item.Label</span>
+                                <div><em style="width:@width%"></em></div>
+                                <strong>@item.Value.ToString("N0")</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7 mb-4">
+                <div class="teamy-card dashboard-card">
+                    <div class="dashboard-card-head">
+                        <h3>My fields</h3>
+                        <span class="pill">@Model.Fields.Count fields</span>
+                    </div>
+                    <div class="owner-field-grid">
+                        @foreach (var field in Model.Fields)
+                        {
+                            <article class="owner-field-card">
+                                <span class="choice-image" style="background-image:url('@field.ImageUrl')"></span>
+                                <div>
+                                    <strong>@field.Name</strong>
+                                    <span>@field.Location</span>
+                                    <small>@field.PricePerHour.ToString("N0") EGP • @field.OpeningHour:00-@field.ClosingHour:00 • ★ @field.Rating.ToString("0.0")</small>
+                                </div>
+                                <a asp-action="EditField" asp-route-id="@field.Id" class="btn btn-sm btn-light">Edit</a>
+                            </article>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="teamy-card dashboard-card">
+            <div class="dashboard-card-head">
+                <h3>Booking requests</h3>
+                <span class="pill">@Model.Bookings.Count latest</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table teamy-table mb-0">
+                    <thead><tr><th>Player</th><th>Field</th><th>Time</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var booking in Model.Bookings)
+                    {
+                        <tr>
+                            <td>@booking.User.Name</td>
+                            <td>@booking.Field.Name</td>
+                            <td>@booking.DateTime.ToString("MMM d, h:mm tt")</td>
+                            <td><span class="status-badge status-@booking.Status.ToLowerInvariant()">@booking.Status</span></td>
+                            <td>@(booking.Payment?.Amount.ToString("N0") ?? "0") EGP</td>
+                            <td class="table-actions">
+                                <form asp-action="BookingStatus" method="post">
+                                    <input type="hidden" name="id" value="@booking.Id">
+                                    <input type="hidden" name="status" value="@BookingStatuses.Confirmed">
+                                    <button class="btn btn-sm btn-light" type="submit">Accept</button>
+                                </form>
+                                <form asp-action="BookingStatus" method="post">
+                                    <input type="hidden" name="id" value="@booking.Id">
+                                    <input type="hidden" name="status" value="@BookingStatuses.Cancelled">
+                                    <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="teamy-card dashboard-card mt-4">
+            <div class="dashboard-card-head">
+                <h3>Payments monitor</h3>
+                <span class="pill">@Model.Payments.Count payments</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table teamy-table mb-0">
+                    <thead><tr><th>Payment</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var payment in Model.Payments)
+                    {
+                        <tr>
+                            <td>#@payment.Id for booking #@payment.BookingId</td>
+                            <td>@payment.Amount.ToString("N0") EGP</td>
+                            <td><span class="status-badge status-@payment.Status.ToLowerInvariant()">@payment.Status</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

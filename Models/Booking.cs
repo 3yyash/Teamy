@@ -10,6 +10,9 @@ public class Booking
     public int FieldId { get; set; }
     public Field Field { get; set; } = null!;
 
+    public int? TeamId { get; set; }
+    public Team? Team { get; set; }
+
     public DateTime DateTime { get; set; }
 
     public string Status { get; set; } = BookingStatuses.PendingPayment;

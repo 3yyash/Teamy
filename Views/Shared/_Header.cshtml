@@ -49,6 +49,14 @@
             }
             else
             {
+              @if (role == UserRoles.Admin)
+              {
+                <li><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a></li>
+              }
+              @if (role == UserRoles.Owner || role == UserRoles.Admin)
+              {
+                <li><a class="nav-link" asp-controller="Owner" asp-action="Index">Owner</a></li>
+              }
               <li><span class="nav-link text-white">@userName (@role)</span></li>
               <li>
                 <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
